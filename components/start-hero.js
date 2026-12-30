@@ -11,11 +11,15 @@ export function startHero(site) {
   /* ---------- Film: a silent preview in the frame, the full film in a player ---------- */
   const clip = hero.querySelector(".film video"), row = hero.querySelector(".film-row");
   const pause = row.querySelector("[data-pause]"), player = site.querySelector(".player"), full = player.querySelector("video");
-  let stopped = calm, near = true;
-  const run = () => { if (!stopped && near && !player.open) clip.play().catch(() => {}); else clip.pause(); };
+  let stopped = calm, near = false;
+  const run = () => {
+    if (stopped || !near || player.open) return clip.pause();
+    // Set here, so that nothing downloads until the film is on screen. Phones get the smaller file.
+    if (!clip.src) clip.src = innerWidth > 700 ? "/assets/video/film.mp4" : "/assets/video/film-preview.mp4";
+    clip.play().catch(() => {});
+  };
   const label = () => { pause.textContent = clip.paused ? "Play" : "Pause"; };
   clip.muted = true; // React leaves the attribute out of the HTML, and browsers only start silent films by themselves
-  if (!clip.src) clip.src = innerWidth > 700 ? "/assets/video/film.mp4" : "/assets/video/film-preview.mp4"; // smaller file on phones
   clip.addEventListener("play", label, { signal });
   clip.addEventListener("pause", label, { signal });
   row.hidden = false;
@@ -33,7 +37,7 @@ export function startHero(site) {
   player.querySelector("[data-close]").addEventListener("click", () => player.close(), { signal });
   player.addEventListener("click", (e) => { if (e.target === player) player.close(); }, { signal });
   player.addEventListener("close", () => { full.pause(); run(); }, { signal });
-  watchWith(new IntersectionObserver(([e]) => { near = e.isIntersecting; run(); }), hero);
+  watchWith(new IntersectionObserver(([e]) => { near = e.isIntersecting; run(); }), hero.querySelector(".film"));
 
   /* The bar shows Newton while the big TAKSH logo is on screen */
   watchWith(new IntersectionObserver(([e]) => document.documentElement.classList.toggle("at-top", e.isIntersecting), { rootMargin: "-72px 0px 0px" }), hero.querySelector(".mark"));

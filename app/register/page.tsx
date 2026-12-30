@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { EventTicket } from "@/components/EventTicket";
 import { PageTop } from "@/components/PageTop";
 import { SiteShell } from "@/components/SiteShell";
 import { getEvents } from "@/lib/events";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Register",
-  description: "Register for the TAKSH ’27 events on Unstop. Friday, 29 January 2027, Newton School of Technology, Pune.",
-  alternates: { canonical: "/register" },
-};
+export const metadata = pageMetadata(
+  "/register",
+  "Register",
+  "Register for the TAKSH ’27 events on Unstop. Friday, 29 January 2027, Newton School of Technology, Pune."
+);
 
 export default async function RegisterPage() {
   const events = await getEvents();

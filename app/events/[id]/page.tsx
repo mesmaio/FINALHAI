@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -12,6 +13,7 @@ import { RegisterLink } from "@/components/RegisterLink";
 import { SiteShell } from "@/components/SiteShell";
 import { contactHref, dateBadge } from "@/lib/event-form";
 import { getEvents, type EventItem } from "@/lib/events";
+import { pageMetadata } from "@/lib/metadata";
 
 // Without this, the first visit after an admin change can show the event as it was at build time.
 export const ensureStatic = "navigation";
@@ -41,11 +43,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const event = (await getEvents()).find((e) => e.slug === id);
   if (!event) return { title: "Event not found" };
-  return {
-    title: event.name,
-    description: event.summary,
-    alternates: { canonical: `/events/${event.slug}` },
-  };
+  // Resized by Next.js: a poster can be 4 MB or WebP, which some link previews do not show.
+  const image = event.poster_url
+    ? {
+        url: getImageProps({ src: event.poster_url, alt: "", width: 600, height: 600 }).props.src,
+        alt: `${event.name} poster`,
+      }
+    : undefined;
+  return pageMetadata(`/events/${event.slug}`, event.name, event.summary, image);
 }
 
 /** "Finale attendance: all members…" gets a bold start. */

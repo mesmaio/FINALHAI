@@ -1,32 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import { PageWipe } from "@/components/PageWipe";
+import { share, SITE_URL } from "@/lib/metadata";
 import "./globals.css";
 
 const DESCRIPTION =
   "TAKSH ’27 is the flagship E-Summit of Newton School of Technology, Pune. Home of Karobaar: The CEO Challenge, a national startup pitch competition. Friday, 29 January 2027.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://taksh.shark-sphere.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "TAKSH ’27 | E-Summit at Newton School of Technology, Pune",
     template: "%s | TAKSH ’27",
   },
   description: DESCRIPTION,
   icons: { icon: { url: "/assets/logos/favicon.svg", type: "image/svg+xml" } },
-  openGraph: {
-    type: "website",
-    title: "TAKSH ’27 | Apogee of Ambition",
-    description:
-      "The flagship E-Summit of Newton School of Technology, Pune. Friday, 29 January 2027.",
-    images: [
-      {
-        url: "/assets/img/social.jpg",
-        width: 1200,
-        height: 630,
-        alt: "TAKSH ’27, Apogee of Ambition. 29 January 2027, Newton School of Technology, Pune",
-      },
-    ],
-  },
+  openGraph: share(
+    "TAKSH ’27 | Apogee of Ambition",
+    "The flagship E-Summit of Newton School of Technology, Pune. Friday, 29 January 2027."
+  ),
   twitter: { card: "summary_large_image" },
 };
 

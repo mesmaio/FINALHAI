@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://taksh.shark-sphere.com/sitemap.xml
