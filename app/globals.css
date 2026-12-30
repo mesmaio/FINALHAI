@@ -575,6 +575,8 @@ main:focus{outline:none}
   .site .tilting.card-top,.site .tilting .card-top{overflow:visible}
   .site .tilting :is(picture,.poster,.portrait,.pass-art){transform:translateZ(calc(6px*var(--lift)))}
   .site .tilting :is(.card-title,.people h3,.halves h3,.pass-stub>p){transform:translateZ(calc(14px*var(--lift)))}
+  /* In front of the ticket's paper: at the same depth, clicks can land on the paper behind the buttons */
+  .site .tilting li>div{transform:translateZ(calc(2px + 6px*var(--lift)))}
   .site .pass.tilting{--pitch:2deg;--yaw:-2.5deg}
   .site .tilting::after{content:"";position:absolute;inset:6% 24%;background:linear-gradient(110deg,transparent 18%,rgb(255 255 255/.1),transparent 82%);mask:radial-gradient(ellipse closest-side,#000 45%,transparent);transform:translate3d(calc(var(--x)*40%),calc(var(--y)*6%),16px);opacity:var(--lift);pointer-events:none}
   /* These hold words on the bare page, where the light would show as a smudge. */
