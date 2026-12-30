@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "./motion";
 import { BAYER } from "@/components/dots";
 
 const COVER = 250;
@@ -9,36 +10,60 @@ const OPEN = 300;
 
 type Layer = { color: string; late: number };
 
-/** Dots grow from a point until they fill the screen or, with `open`, shrink away from it. */
+/** Group equal start times so a whole band of tiles shares one angle and one shade. */
 function play(canvas: HTMLCanvasElement, x0: number, y0: number, ms: number, layers: Layer[], open: boolean) {
   const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-  const dot = w < 700 ? 14 : 20;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
+  const tile = w < 700 ? 14 : 20, side = Math.round(tile * dpr);
+  if (!open || canvas.width !== Math.ceil(w * dpr) || canvas.height !== Math.ceil(h * dpr)) {
+    canvas.width = Math.ceil(w * dpr);
+    canvas.height = Math.ceil(h * dpr);
+  }
   const g = canvas.getContext("2d")!;
-  g.scale(dpr, dpr);
+  if (open) { g.fillStyle = layers[0].color; g.fillRect(0, 0, canvas.width, canvas.height); }
   const far = Math.hypot(Math.max(x0, w - x0), Math.max(y0, h - y0));
-  const cells: [number, number, number][] = [];
-  for (let j = 0; j * dot < h; j++)
-    for (let i = 0; i * dot < w; i++) {
-      const x = (i + 0.5) * dot, y = (j + 0.5) * dot;
-      // The ordered pattern makes the edge ragged, as in the titles and the tickets.
-      cells.push([x, y, (Math.hypot(x - x0, y - y0) / far) * 0.5 + BAYER[(j % 8) * 8 + (i % 8)] * 0.2]);
+  const bands = Array.from({ length: 701 }, () => [] as number[]);
+  for (let y = 0; y < canvas.height; y += side)
+    for (let x = 0; x < canvas.width; x += side) {
+      const i = x / side, j = y / side;
+      const r = Math.hypot((i + .5) * tile - x0, (j + .5) * tile - y0) / far;
+      const wait = r * .5 + BAYER[(j % 8) * 8 + (i % 8)] * .2;
+      bands[Math.min(700, Math.round(wait * 1000))].push(x, y);
     }
+  const paints = layers.map(({ color, late }) => {
+    const rgb = parseInt(color.trim().slice(1), 16);
+    const shades = Array.from({ length: side + 1 }, (_, i) => {
+      const light = 1 - .18 * Math.sqrt(1 - (i / side) ** 2);
+      return `rgb(${[16, 8, 0].map((shift) => Math.round(((rgb >> shift) & 255) * light)).join(",")})`;
+    });
+    return { shades, late };
+  });
   return new Promise<void>((done) => {
-    let start = 0;
+    let start = 0, previous = -1;
     const frame = (now: number) => {
       start ||= now;
       const t = Math.min(1, (now - start) / ms);
-      g.clearRect(0, 0, w, h);
-      for (const { color, late } of layers) {
-        g.fillStyle = color;
-        for (const [x, y, wait] of cells) {
-          const grown = Math.min(1, Math.max(0, (t - wait - late) / (0.3 - late)));
-          const size = (open ? 1 - grown : grown) * dot;
-          if (size > 0) g.fillRect(x - size / 2, y - size / 2, size, size);
+      for (const { shades, late } of paints) {
+        let lastSize = -1;
+        for (let i = 0; i < bands.length; i++) {
+          const wait = i / 1000;
+          // Once flat (or gone), leave the pixels alone for the rest of the wipe.
+          if (t <= wait + late) break;
+          if (previous >= wait + .3) continue;
+          const grown = Math.min(1, Math.max(0, (t - wait - late) / (.3 - late)));
+          const size = Math.round(side * Math.sin((open ? 1 - grown : grown) * Math.PI / 2));
+          if (open && size === side) continue;
+          const inset = Math.floor((side - size) / 2), cells = bands[i];
+          if (lastSize !== size) { g.fillStyle = shades[size]; lastSize = size; }
+          for (let j = 0; j < cells.length; j += 2) {
+            const x = cells[j], y = cells[j + 1];
+            if (open) g.clearRect(x, y, side, side);
+            if (!size) continue;
+            if ((x + y) / side % 2) g.fillRect(x + inset, y, size, side);
+            else g.fillRect(x, y + inset, side, size);
+          }
         }
       }
+      previous = t;
       if (t < 1) requestAnimationFrame(frame);
       else done();
     };
@@ -47,7 +72,7 @@ function play(canvas: HTMLCanvasElement, x0: number, y0: number, ms: number, lay
 }
 
 /**
- * Between two pages: dots spread from the clicked link and fill the screen, then open from the centre.
+ * Between two pages: tiles spread from the clicked link and fill the screen, then open from the centre.
  * It stays covered while the next page loads.
  * Back and Forward, new tabs, links in the same page and the admin panel change at once.
  */
@@ -67,7 +92,7 @@ export function PageWipe() {
       if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (link.target || link.hasAttribute("download") || link.origin !== location.origin) return;
       if (link.pathname === location.pathname || [link.pathname, location.pathname].some((p) => p.startsWith("/admin"))) return;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!matchMedia(motion).matches) return;
       e.preventDefault();
       const el = box.current!;
       if (el.dataset.state) return;

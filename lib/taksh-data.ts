@@ -12,6 +12,15 @@ export const PARTNERS = [
   { name: "Burger Mines", logo: "/assets/logos/burger.webp", width: 608, height: 180 },
 ];
 
+/** The questions on the home page. The guide answers from them too. */
+export const FAQ = [
+  ["Who can attend TAKSH ’27?", "University students, aspiring founders, early-stage startup teams, mentors and investors from across India."],
+  ["What is the team size for Karobaar?", "One to five people, so you can enter alone. Teams can mix colleges. Every member must be a current school, UG or PG student."],
+  ["Is the competition online or offline?", "Both. Round 1 is online. Up to 8–10 shortlisted teams then pitch in person at Newton School of Technology, Pune, on 29 January 2027."],
+  ["Will outstation finalists get accommodation?", "Finalists will be sent guidance on places to stay near campus once results are out. The details are still to be confirmed."],
+  ["When do Karobaar entries close?", "Round 1 closes on 17 January 2027 at 11:59 PM IST."],
+];
+
 export interface Sponsor {
   name: string;
   /** For example "Title Sponsor" or "Community Partner". */

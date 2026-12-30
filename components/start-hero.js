@@ -6,12 +6,12 @@ export function startHero(site) {
   const ends = new AbortController(), { signal } = ends;
   const observers = [];
   const watchWith = (observer, element) => { observer.observe(element); observers.push(observer); };
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------- Film: a silent preview in the frame, the full film in a player ---------- */
   const clip = hero.querySelector(".film video"), row = hero.querySelector(".film-row");
   const pause = row.querySelector("[data-pause]"), player = site.querySelector(".player"), full = player.querySelector("video");
-  let stopped = calm, near = false;
+  let stopped = calm.matches, near = false;
   const run = () => {
     if (stopped || !near || player.open) return clip.pause();
     // Set here, so that nothing downloads until the film is on screen. Phones get the smaller file.
@@ -45,12 +45,21 @@ export function startHero(site) {
   /* ---------- Timer: change the time below once the start time is fixed ---------- */
   const START = Date.parse("2027-01-29T09:00:00+05:30");
   const timer = hero.querySelector(".timer");
+  const reset = (e) => { e.target.classList.remove("tick"); delete e.target.dataset.was; };
+  timer.addEventListener("animationend", reset, { signal });
+  timer.addEventListener("animationcancel", reset, { signal });
   const tick = () => {
     const s = Math.floor((START - Date.now()) / 1000);
+    const roll = !timer.hidden && !calm.matches && !document.hidden;
     timer.hidden = s <= 0;
     if (s <= 0) return clearInterval(clock);
     const v = [s / 86400, (s / 3600) % 24, (s / 60) % 60, s % 60];
-    timer.querySelectorAll("b").forEach((b, i) => { b.textContent = String(Math.floor(v[i])).padStart(2, "0"); });
+    timer.querySelectorAll("b").forEach((b, i) => {
+      const next = String(Math.floor(v[i])).padStart(2, "0");
+      if (next === b.textContent) return;
+      if (roll) { b.dataset.was = b.textContent; b.classList.add("tick"); }
+      b.textContent = next;
+    });
   };
   const clock = setInterval(tick, 1000);
   tick();

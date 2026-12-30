@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import { Guide } from "@/components/Guide";
 import { PageWipe } from "@/components/PageWipe";
 import { share, SITE_URL } from "@/lib/metadata";
 import "./globals.css";
@@ -36,6 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         {children}
+        <Suspense>
+          <Guide />
+        </Suspense>
         <PageWipe />
       </body>
     </html>
