@@ -1,6 +1,8 @@
 /* The sky over Takshashila. The scene is our own 3D model, rendered once for each place of the sun and moon
    (public/assets/taxila). This file works out where the sun really is over Pune at the visitor's time, how sunlight
-   scatters in the air at that angle, and mixes the renders under that light. Nothing here jumps: it is one day. */
+   scatters in the air at that angle, and mixes the renders under that light. Nothing here jumps: it is one day.
+   Two steps draw it. The light on the court is worked out every few seconds. Clouds, mist, water, flags, birds and
+   lamps are drawn over it about 30 times a second, only while the picture is on the screen. */
 (() => {
   const { sin, cos, PI, min, max, abs, exp, sqrt, pow, floor } = Math, RAD = PI / 180;
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t, step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -65,13 +67,12 @@
   const mean = (g) => { const s = [0, 0, 0]; let w = 0; for (let e = 4; e < 90; e += 9) for (let a = 7; a < 180; a += 24) { const k = sin(e * RAD) * cos(e * RAD), t = texel(g, e, a); w += k; for (let c = 0; c < 3; c++) s[c] += t[c] * k; } return s.map((v) => v / w); };
   const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
-  /* ---- Where the sun and moon stand in the picture. It rises behind the stupa, passes overhead behind you, sets on the left ---- */
+  /* ---- Where the sun and moon stand. We look north: the sun rises on the right, crosses behind us, so the front of
+     the court is always lit, and sets on the left ---- */
   const P = (() => { const h = [-0.012, 0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.115, 0.13, 0.15, 0.17, 0.2, 0.235, 0.27, 0.31, 0.35, 0.4, 0.45, 0.5]; return [...h, ...h.slice(0, -1).reverse().map((v) => 1 - v)]; })();
   const Q = [0, 0.05, 0.12, 0.24, 0.36, 0.5, 0.64, 0.76, 0.88, 0.95, 1];
-  const VIEWS = { wide: { f: 0.985, cx: 0.004, yh: 0.15, part: 0.46875, rise: 10, set: -4, moon: [23, -19] }, tall: { f: 2.62, cx: 0.795, yh: 0.415, part: 1.3, rise: 19, set: 10, moon: [25, 9] } };
-  const SU = [0, 0.03, 0.07, 0.11, 0.17, 0.3, 0.5], SG = [0, 0.1, 0.33, 0.5, 0.64, 0.83, 1], SD = SU.slice(1).map((u, i) => (SG[i + 1] - SG[i]) / (u - SU[i])), SM = SU.map((_, i) => i === 0 ? 2.8 : i === 6 ? 0.6 : 2 / (1 / SD[i - 1] + 1 / SD[i]));
-  const swing = (u) => { u = clamp(u, 0, 0.5); let i = 0; while (i < 5 && SU[i + 1] < u) i++; const h = SU[i + 1] - SU[i], t = (u - SU[i]) / h, a = t * t, b = a * t; return SG[i] * (2 * b - 3 * a + 1) + SM[i] * h * (b - 2 * a + t) + SG[i + 1] * (3 * a - 2 * b) + SM[i + 1] * h * (b - a); };
-  const path = (v, p) => { if (p < 0) return v.rise + (180 - v.rise) * 2.8 * p; if (p > 1) return v.set + (180 + v.set) * 2.8 * (p - 1); return p <= 0.5 ? v.rise + (180 - v.rise) * swing(p) : v.set - (180 + v.set) * swing(1 - p); };
+  const VIEWS = { wide: { f: 0.985, cx: 0, yh: 0.217, part: 0.46875, moon: [23, -19], high: 5.6 }, tall: { f: 1.7, cx: 0, yh: 0.415, part: 1.3, moon: [15, -17], high: 8.4 } };
+  const path = (p) => { const h = (p - 0.5) * 168 * RAD, a = Math.atan2(sin(h), 0.3176 * cos(h) + 0.308) / RAD; return a > 0 ? a - 180 : 180 + a; };
   const aim = (az, alt) => [sin(az * RAD) * cos(alt * RAD), sin(alt * RAD), -cos(az * RAD) * cos(alt * RAD)];
   const pair = (list, v) => { v = clamp(v, list[0], list[list.length - 1]); let i = 0; while (i < list.length - 2 && list[i + 1] < v) i++; return [i, i + 1, (v - list[i]) / (list[i + 1] - list[i])]; };
 
@@ -80,19 +81,19 @@
   const light = (day, hour, view) => {
     const v = VIEWS[view], h = ((hour % 24) + 24) % 24, len = day.set - day.rise, real = day.alt(h), up = h > day.rise && h < day.set;
     let p = (h - day.rise) / len; if (!up) p = h >= day.set ? 1 + (h - day.set) / len : h < day.rise - 6 ? 1 + (h + 24 - day.set) / len : p;
-    const alt = up ? 62 * sin(PI * p) : max(-18, real), az = path(v, clamp(p, -0.03, 1.03));
-    const q = (h > 12 ? h - day.set : h + 24 - day.set) / (24 - len), night = q > 0 && q < 1, mAlt = night ? (view === "wide" ? 6.5 : 8.4) * pow(sin(PI * q), 0.8) : 0, mAz = mix(v.moon[0], v.moon[1], clamp(q));
+    const alt = up ? 62 * sin(PI * p) : max(-18, real), az = path(clamp(p, -0.03, 1.03)), side = p < 0.5 || p > 1.5 ? 1 : -1;
+    const q = (h > 12 ? h - day.set : h + 24 - day.set) / (24 - len), night = q > 0 && q < 1, mAlt = night ? v.high * pow(sin(PI * q), 0.8) : 0, mAz = mix(v.moon[0], v.moon[1], clamp(q));
     const air = skyAt(alt), avg = mean(air), lift = mix(1, 1.6, step(14, 50, alt)), sky = air.map((x) => x * lift), sunG = [0, 0, 0], sunC = [0, 0, 0], moonT = [0, 0, 0], MC = [0.62, 0.78, 1.12];
     if (alt > -1) T(0.03, sin(max(alt, 0) * RAD), sunG); const s0 = step(-0.5, 0.6, alt); T(4.5, max(-0.04, sin(alt * RAD)), sunC); const c0 = step(-3.4, -0.6, alt);
     T(0.03, sin(max(mAlt, 15) * RAD), moonT);
     const mk = MOON * step(0, 1.8, mAlt) * 26, msky = skyAt(max(mAlt + 5, 9)).map((x) => x * 0.55), mavg = mean(msky).map((x) => x * 1.7);
-    const glow = texel(sky, 5, 12).map((x, i) => max(0, x - avg[i]) * 0.34 * step(24, 7, alt)), east = p < 0.5 || p > 1.5;
+    const glow = texel(sky, 5, 12).map((x, i) => max(0, x - avg[i]) * 0.34 * step(24, 7, alt)), east = side > 0;
     const Y = lum(sunG) * s0 / PI * 0.42 * step(-2, 26, alt) + lum(avg) + lum(glow) * 0.5 + lum(mavg) * mk + 1.5e-7;
     const expo = 0.143 * pow(Y / 0.12, 0.135) / Y * mix(1.2, 2.55, step(1, 20, alt)) * mix(1, 1.1, step(25, 55, alt)), E = (c, k = 1) => c.map((x) => x * expo * k);
     const lamp = step(3.5, -5, real) * 1.0, stars = step(-6.5, -14, real);
-    return { view, v, hour: h, p, q, alt, real, az, up, east, mAlt, mAz, night, expo, lamp, stars, sky, msky, mk,
-      sun: E(sunG, s0 / PI), cloud: ((c) => { const y = lum(c), t = step(12, 1, alt); return c.map((x) => mix(x, y, 0.28 * t) * mix(0.78, 0.60, t)); })(E(sunC, c0 / PI)), amb: avg.map((x, i) => (x + mavg[i] * mk * MC[i]) * expo * 1.45 + [0.0085, 0.0125, 0.0225][i] * step(0, -9, real)), glow: ((c) => { const y = lum(c); return c.map((x) => mix(x, y, 0.4)); })(E(glow, 1.05)),
-      moon: moonT.map((x, i) => x * MC[i] * mk * expo / PI * 1.15), MC, haze: mix(mix(1250, 1650, step(0.3, 0.8, clamp(p))), 2700, max(step(4, 30, alt), step(0.5, -5, alt) * 0.85)), halo: MC.map((x) => x * mk * expo * 0.09), disc: E(sunG, 26 * step(-0.6, 1.2, alt)), veil: 0.4 * step(0.8, 4.5, alt) };
+    return { view, v, hour: h, p, q, alt, real, az, glowAz: side * mix(56, abs(az), step(7, 26, alt)), up, east, mAlt, mAz, night, expo, lamp, stars, sky, msky, mk,
+      sun: ((c) => { const y = lum(c), t = step(14, 1, alt); return c.map((x) => mix(x, y, 0.34 * t) * mix(1, 0.86, t)); })(E(sunG, s0 / PI)), cloud: ((c) => { const y = lum(c), t = step(12, 1, alt); return c.map((x) => mix(x, y, 0.28 * t) * mix(0.78, 0.60, t)); })(E(sunC, c0 / PI)), amb: avg.map((x, i) => (x + mavg[i] * mk * MC[i]) * expo * 1.45 + [0.0085, 0.0125, 0.0225][i] * step(0, -9, real)), glow: ((c) => { const y = lum(c); return c.map((x) => mix(x, y, 0.4)); })(E(glow, 1.05)),
+      moon: moonT.map((x, i) => x * MC[i] * mk * expo / PI * 1.15), MC, haze: mix(660, 900, max(step(4, 30, alt), step(0.5, -5, alt) * 0.85)), halo: MC.map((x) => x * mk * expo * 0.09), disc: E(sunG, 26 * step(-0.6, 1.2, alt)), veil: 0.4 * step(0.8, 4.5, alt) };
   };
 
   /* The tone curve, here and in the shader: bright things roll off as they do on film */
@@ -100,18 +101,27 @@
   const CAP = 0.118;
   const vivid = (L) => mix(1.5, 1.08, max(step(7, 22, L.alt), step(-6, -10, L.alt))); // low sun: a little more colour in the high sky, as film does
   const topColour = (L) => { // the sky straight above the page: the menu bar and everything behind it
-    const a = texel(L.sky, 40, L.up ? min(90, abs(L.az)) : 40), b = texel(L.msky, 40, 40); let c = a.map((x, i) => curve((x + b[i] * L.mk * L.MC[i]) * L.expo + [0.0035, 0.0055, 0.0125][i] * step(0, -9, L.real)));
+    const a = texel(L.sky, 40, L.up ? min(90, abs(L.glowAz)) : 56), b = texel(L.msky, 40, 40); let c = a.map((x, i) => curve((x + b[i] * L.mk * L.MC[i]) * L.expo + [0.0035, 0.0055, 0.0125][i] * step(0, -9, L.real)));
     const y = lum(c), k = y > 1e-6 ? pow(1 + pow(y / CAP, 4), -0.25) : 1, s = vivid(L); return c.map((x) => max(0, mix(y, x, s)) * k); };
-  const lowColour = (L) => { const a = texel(L.sky, 9, L.up ? min(120, abs(L.az)) : 40), b = texel(L.msky, 9, 40); return a.map((x, i) => curve((x + b[i] * L.mk * L.MC[i]) * L.expo * 0.8 + [0.0035, 0.0055, 0.0125][i] * step(0, -9, L.real))); };
+  const lowColour = (L) => { const a = texel(L.sky, 9, L.up ? min(120, abs(L.glowAz)) : 56), b = texel(L.msky, 9, 40); return a.map((x, i) => curve((x + b[i] * L.mk * L.MC[i]) * L.expo * 0.8 + [0.0035, 0.0055, 0.0125][i] * step(0, -9, L.real))); };
   const css = (c) => "#" + c.map((x) => Math.round(255 * clamp(x <= 0.0031308 ? 12.92 * x : 1.055 * pow(x, 1 / 2.4) - 0.055)).toString(16).padStart(2, "0")).join("");
+
+  const srgb = (x) => clamp(x <= 0.0031308 ? 12.92 * x : 1.055 * pow(x, 1 / 2.4) - 0.055), step2 = (a, b, x) => clamp((x - a) / (b - a));
+  /* The air low over the fields, far away: the colour of distance and mist */
+  const farLight = (L) => { const a = texel(L.sky, 4, min(100, abs(L.glowAz))), b = texel(L.msky, 4, 40); return a.map((x, i) => (x + b[i] * L.mk * L.MC[i]) * L.expo * 0.74 + [0.0035, 0.0055, 0.0125][i] * step(0, -9, L.real)); };
+  /* How much of a light comes from the right, the left, above, the front and the back */
+  const sixWays = ([x, y, z]) => [max(0, x) ** 2, max(0, -x) ** 2, max(0, y) ** 2, max(0, z) ** 2, max(0, -z) ** 2];
+  const START = { near: 0.34, far: 0.1 };
+  /* Where the flags and the flames are in the picture: [across, up, size of a metre, turn in the round] */
+  const SPOTS = /*spots*/{"wide":{"lamps":[[0.3784,0.1513,0.00463,0.12],[0.4028,0.1513,0.00463,0.12],[0.4271,0.1513,0.00463,0.12],[0.4514,0.1513,0.00463,0.12],[0.5486,0.1513,0.00463,0.12],[0.5729,0.1513,0.00463,0.12],[0.5972,0.1513,0.00463,0.12],[0.6216,0.1513,0.00463,0.12],[0.6459,0.1513,0.00463,0.12],[0.4728,0.1831,0.00465,0.23],[0.5272,0.1831,0.00465,0.23],[0.4742,0.2179,0.0044,0.34],[0.5258,0.2179,0.0044,0.34],[0.4092,0.2179,0.00422,0.34],[0.4319,0.2179,0.00422,0.34],[0.4546,0.2179,0.00422,0.34],[0.5454,0.2179,0.00422,0.34],[0.5681,0.2179,0.00422,0.34],[0.5908,0.2179,0.00422,0.34],[0.4754,0.2469,0.00421,0.44],[0.5246,0.2469,0.00421,0.44],[0.5688,0.2429,0.00393,0.43],[0.5647,0.2432,0.00397,0.43],[0.5594,0.2434,0.004,0.43],[0.5527,0.2436,0.00403,0.43],[0.5449,0.2438,0.00406,0.43],[0.536,0.244,0.00408,0.43],[0.5263,0.2441,0.0041,0.43],[0.5161,0.2442,0.00411,0.43],[0.4839,0.2442,0.00411,0.43],[0.4737,0.2441,0.0041,0.43],[0.464,0.244,0.00408,0.43],[0.4551,0.2438,0.00406,0.43],[0.4473,0.2436,0.00403,0.43],[0.4406,0.2434,0.004,0.43],[0.4353,0.2432,0.00397,0.43],[0.4312,0.2429,0.00393,0.43],[0.5663,0.2567,0.00378,0.45],[0.5678,0.2571,0.00382,0.45],[0.5676,0.2576,0.00386,0.45],[0.5655,0.258,0.00391,0.45],[0.5615,0.2585,0.00395,0.45],[0.5557,0.2589,0.00399,0.45],[0.5482,0.2592,0.00402,0.45],[0.5392,0.2595,0.00405,0.45],[0.5289,0.2598,0.00407,0.45],[0.5178,0.26,0.00409,0.45],[0.4822,0.26,0.00409,0.45],[0.4711,0.2598,0.00407,0.45],[0.4608,0.2595,0.00405,0.45],[0.4518,0.2592,0.00402,0.45],[0.4443,0.2589,0.00399,0.45],[0.4385,0.2585,0.00395,0.45],[0.4345,0.258,0.00391,0.45],[0.4324,0.2576,0.00386,0.45],[0.4322,0.2571,0.00382,0.45],[0.4337,0.2567,0.00378,0.45],[0.2605,0.1961,0.00413,0.4],[0.2605,0.2163,0.00413,0.4],[0.79,0.2002,0.00387,0.42],[0.7395,0.2163,0.00413,0.4],[0.3299,0.1242,0.00787,0.95],[0.3505,0.1354,0.00692,0.83],[0.359,0.1401,0.00653,0.79],[0.3666,0.1442,0.00618,0.74],[0.3734,0.1479,0.00586,0.11],[0.3796,0.1513,0.00557,0.12],[0.3903,0.1571,0.00508,0.14],[0.6701,0.1242,0.00787,0.95],[0.6495,0.1354,0.00692,0.83],[0.641,0.1401,0.00653,0.79],[0.6334,0.1442,0.00618,0.74],[0.6266,0.1479,0.00586,0.11],[0.6204,0.1513,0.00557,0.12],[0.6097,0.1571,0.00508,0.14]],"flags":[[0.4418,0.2294,0.00485],[0.2639,0.2705,0.00407],[0.5582,0.2294,0.00485],[0.7361,0.2705,0.00407]]},"tall":{"lamps":[[0.2902,0.3017,0.00799,0.11],[0.3322,0.3017,0.00799,0.11],[0.3741,0.3017,0.00799,0.11],[0.4161,0.3017,0.00799,0.11],[0.5839,0.3017,0.00799,0.11],[0.6259,0.3017,0.00799,0.11],[0.6678,0.3017,0.00799,0.11],[0.7098,0.3017,0.00799,0.11],[0.7518,0.3017,0.00799,0.11],[0.4531,0.3564,0.00802,0.21],[0.5469,0.3564,0.00802,0.21],[0.4556,0.4165,0.0076,0.32],[0.5444,0.4165,0.0076,0.32],[0.3433,0.4166,0.00729,0.32],[0.3825,0.4166,0.00729,0.32],[0.4216,0.4166,0.00729,0.32],[0.5784,0.4166,0.00729,0.32],[0.6175,0.4166,0.00729,0.32],[0.6567,0.4166,0.00729,0.32],[0.4575,0.4666,0.00726,0.41],[0.5425,0.4666,0.00726,0.41],[0.6187,0.4598,0.00678,0.4],[0.6117,0.4602,0.00685,0.4],[0.6025,0.4606,0.00691,0.4],[0.591,0.4609,0.00696,0.4],[0.5774,0.4613,0.00701,0.4],[0.5622,0.4615,0.00705,0.4],[0.5455,0.4617,0.00708,0.4],[0.5277,0.4619,0.0071,0.41],[0.4723,0.4619,0.0071,0.41],[0.4545,0.4617,0.00708,0.4],[0.4378,0.4615,0.00705,0.4],[0.4226,0.4613,0.00701,0.4],[0.409,0.4609,0.00696,0.4],[0.3975,0.4606,0.00691,0.4],[0.3883,0.4602,0.00685,0.4],[0.3813,0.4598,0.00678,0.4],[0.6144,0.4834,0.00652,0.42],[0.6171,0.4842,0.00659,0.42],[0.6167,0.485,0.00667,0.42],[0.613,0.4858,0.00674,0.42],[0.6062,0.4866,0.00681,0.42],[0.5961,0.4873,0.00688,0.42],[0.5832,0.4879,0.00694,0.42],[0.5676,0.4884,0.00699,0.42],[0.55,0.4888,0.00703,0.42],[0.5306,0.4891,0.00706,0.42],[0.4694,0.4891,0.00706,0.42],[0.45,0.4888,0.00703,0.42],[0.4324,0.4884,0.00699,0.42],[0.4168,0.4879,0.00694,0.42],[0.4039,0.4873,0.00688,0.42],[0.3938,0.4866,0.00681,0.42],[0.387,0.4858,0.00674,0.42],[0.3833,0.485,0.00667,0.42],[0.3829,0.4842,0.00659,0.42],[0.3856,0.4834,0.00652,0.42],[0.0866,0.3789,0.00713,0.25],[0.0866,0.4139,0.00713,0.32],[0.9134,0.4139,0.00713,0.32],[0.0951,0.1941,0.01874,0.95],[0.1597,0.2293,0.01576,0.83],[0.1848,0.243,0.01459,0.78],[0.2254,0.2651,0.01272,0.7],[0.242,0.2742,0.01195,0.67],[0.2567,0.2822,0.01127,0.64],[0.2698,0.2894,0.01066,0.62],[0.2816,0.2958,0.01011,0.1],[0.2922,0.3016,0.00962,0.11],[0.3018,0.3069,0.00917,0.12],[0.3106,0.3117,0.00877,0.13],[0.9049,0.1941,0.01874,0.95],[0.8403,0.2293,0.01576,0.83],[0.8152,0.243,0.01459,0.78],[0.7746,0.2651,0.01272,0.7],[0.758,0.2742,0.01195,0.67],[0.7433,0.2822,0.01127,0.64],[0.7302,0.2894,0.01066,0.62],[0.7184,0.2958,0.01011,0.1],[0.7078,0.3016,0.00962,0.11],[0.6982,0.3069,0.00917,0.12],[0.6894,0.3117,0.00877,0.13]],"flags":[[0.3995,0.4364,0.00837],[0.0926,0.5074,0.00702],[0.6005,0.4364,0.00837],[0.9074,0.5074,0.00702]]}}/*spots*/;
 
   /* ---- Drawing ---- */
   const FRAG = `#version 300 es
 precision highp float; precision highp sampler2D;
-in vec2 uv; out vec4 o;
-uniform sampler2D tMask,tSky,tGlow,tLamp,tS0,tS1,tM0,tM1,tDome,tNight,tMoon;
-uniform vec2 size; uniform float f,cx,yh,part,sf,mf,lamp,veil,vivid,stars,haze,calm,ramp,cap,spin,ready,noon;
-uniform vec3 sunD,moonD,sun,cloud,amb,glow,moon,halo,disc,base,top; uniform float edge,soft;
+in vec2 uv; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
+uniform sampler2D tMask,tSky,tGlow,tS0,tS1,tM0,tM1,tDome,tNight,tMoon;
+uniform vec2 size; uniform float f,cx,yh,part,sf,mf,veil,vivid,stars,haze,calm,ramp,cap,spin,ready,noon;
+uniform vec3 sunD,moonD,sun,amb,glow,moon,halo,disc,base,top; uniform float edge,soft,quiet;
 vec3 dec(vec3 t){vec3 y=pow(t,vec3(2.2));return y/max(vec3(1.0)-y,vec3(.004));}
 vec3 look(sampler2D t,vec3 d,vec3 s){float el=degrees(asin(clamp(d.y,0.,1.)));vec2 a=normalize(d.xz+1e-6),b=normalize(s.xz+1e-6);float az=acos(clamp(dot(a,b),-1.,1.))/3.14159265;vec2 q=vec2(pow(az,1./1.5)*47.,sqrt(el/90.)*39.);return texture(t,(q+.5)/vec2(48.,40.)).rgb;}
 float h1(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -120,67 +130,144 @@ vec3 starry(vec3 d){float c=cos(spin),s=sin(spin);vec3 ax=normalize(vec3(.25,.55
 void main(){
  vec2 g=vec2(uv.x,uv.y*size.y/size.x); vec3 d=normalize(vec3(g.x-.5+cx,g.y-yh,-f)); float el=max(d.y,.002); vec3 dd=normalize(vec3(d.x,el,d.z));
  vec3 sk=look(tDome,dd,sunD)+look(tNight,dd,moonD)+base; float below=g.y/part; bool in_=below<1.&&ready>0.; vec2 q=vec2(uv.x,1.-below),gx=dFdx(q),gy=dFdy(q);
- vec3 mk=in_?textureGrad(tMask,q,gx,gy).rgb:vec3(0,1,1); float al=smoothstep(.02,.98,mk.r),ct=in_?mix(1.,mk.g,smoothstep(1.,.93,below)):1.;
+ vec3 mk=in_?textureGrad(tMask,q,gx,gy).rgb:vec3(0,0,1); float al=smoothstep(.02,.98,mk.r);
  float as_=degrees(acos(clamp(dot(d,sunD),-1.,1.))),am=degrees(acos(clamp(dot(d,moonD),-1.,1.))); float px=57.3/(f*size.x);
  vec3 bg=sk; bg+=starry(d)*stars*smoothstep(.01,.16,d.y)*smoothstep(1.9,7.,am)*1.15;
  bg+=disc*smoothstep(.62+px,.62-px,as_);
- float mr=1.72,md=0.; if(am<mr+.2&&any(greaterThan(moon,vec3(0)))){vec3 ux=normalize(cross(vec3(0,1,0),moonD)),uy=cross(moonD,ux);vec2 m=vec2(dot(d,ux),dot(d,uy))/sin(radians(mr));float e=smoothstep(1.+px/mr,1.-px/mr,length(m));vec3 t=texture(tMoon,vec2(-m.x,-m.y)*.5+.5).rgb;t*=t;md=e*ct*(1.-al); bg=mix(bg,sk*.5+t*vec3(.86,.93,1.)*1.05*clamp(dot(moon,vec3(30.)),0.,1.),e*clamp(dot(moon,vec3(60.)),0.,1.));}
- vec3 col=bg;
+ float mr=1.72,md=0.; if(am<mr+.2&&any(greaterThan(moon,vec3(0)))){vec3 ux=normalize(cross(vec3(0,1,0),moonD)),uy=cross(moonD,ux);vec2 m=vec2(dot(d,ux),dot(d,uy))/sin(radians(mr));float e=smoothstep(1.+px/mr,1.-px/mr,length(m));vec3 t=texture(tMoon,vec2(-m.x,-m.y)*.5+.5).rgb;t*=t;md=e*(1.-al); bg=mix(bg,sk*.5+t*vec3(.86,.93,1.)*1.05*clamp(dot(moon,vec3(30.)),0.,1.),e*clamp(dot(moon,vec3(60.)),0.,1.));}
+ vec3 col=vec3(0);
  if(in_){ vec3 S=mix(dec(textureGrad(tS0,q,gx,gy).rgb),dec(textureGrad(tS1,q,gx,gy).rgb),sf),N=mix(dec(textureGrad(tM0,q,gx,gy).rgb),dec(textureGrad(tM1,q,gx,gy).rgb),mf);
-  float fade=smoothstep(1.,.93,below); vec3 nl=N*moon; nl=mix(nl,vec3(dot(nl,vec3(.25,.6,.15)))*vec3(.9,1.,1.14),.62*al); vec3 lit=S*mix(cloud,sun,al)+nl+dec(textureGrad(tSky,q,gx,gy).rgb)*amb+dec(textureGrad(tGlow,q,gx,gy).rgb)*glow; vec3 hd=normalize(vec3(d.x,max(d.y,.0)*.5+.055,d.z)); vec3 far=(look(tDome,hd,sunD)+look(tNight,hd,moonD))*.74+base;
-  float dist=(exp2(mk.b*8.)-1.)*50.; float hz=1.-exp(-max(0.,dist-70.)/haze); float hc=mix(.24,hz,al); float cov=(1.-ct)*(1.-al); col=lit*(1.-hc)*mix(fade,1.,al)+far*(al*hz+cov*.24)+bg*ct*(1.-al)+dec(textureGrad(tLamp,q,gx,gy).rgb)*vec3(1.,.47,.15)*lamp;
+  vec3 nl=N*moon; nl=mix(nl,vec3(dot(nl,vec3(.25,.6,.15)))*vec3(.9,1.,1.14),.62); vec3 lit=(S*sun+nl+dec(textureGrad(tSky,q,gx,gy).rgb)*amb+dec(textureGrad(tGlow,q,gx,gy).rgb)*glow)/max(mk.r,.08); vec3 hd=normalize(vec3(d.x,max(d.y,.0)*.5+.055,d.z)); vec3 far=(look(tDome,hd,sunD)+look(tNight,hd,moonD))*.74+base;
+  float dist=(exp2(mk.b*8.)-1.)*50.; float hz=1.-exp(-max(0.,dist-90.)/haze); col=lit*quiet*(1.-hz)+far*hz;
  }
  vec3 sp=vec3(sunD.xy/max(-sunD.z,.01)*f,0.); vec2 su=vec2(sp.x+.5-cx,1.-(sp.y+yh)/part); float vis=sunD.z<0.&&ready>0.&&su.y>0.&&su.x<1.&&su.x>0.?1.-.86*smoothstep(.1,.9,textureLod(tMask,clamp(su,0.,1.),4.5).r):1.;
- vec3 bl=disc/26.*(.55*exp(-as_*as_/3.2)+.16*exp(-as_/3.6)+.035*exp(-as_/11.)); col+=bl*mix(mix(.55,1.,vis),veil*vis,al)*1.5; vec2 mu=vec2(moonD.x/max(-moonD.z,.01)*f+.5-cx,1.-(moonD.y/max(-moonD.z,.01)*f+yh)/part); float mv=ready>0.&&mu.y>0.?1.-smoothstep(.1,.9,textureLod(tMask,clamp(mu,0.,1.),4.).r):1.;
- col+=halo*(.55*exp(-am*am/7.)+.20*exp(-am/4.))*mix(mix(.35,1.,mv),.3*mv,al); float mo=max(md,smoothstep(6.5,1.7,am)*step(1e-5,halo.b)*smoothstep(calm-.005,calm-.07,g.y));
- vec3 c=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.); float up=smoothstep(calm-ramp,calm,g.y)*(1.-al)*(1.-mo); float Y=dot(c,vec3(.2126,.7152,.0722)); float lim=exp(mix(log(1.6),log(cap),up)); float kk=pow(1.+pow(Y/lim,4.),-.25); vec3 cs=(sk*(2.51*sk+.03))/(sk*(2.43*sk+.59)+.14); float Ys=max(dot(cs,vec3(.2126,.7152,.0722)),1e-4); cs=max(mix(vec3(Ys),cs,mix(1.,vivid,up)),0.)*pow(1.+pow(Ys/lim,4.),-.25); float Yt=max(dot(top,vec3(.2126,.7152,.0722)),1e-4); c=max(mix(vec3(Y),c,mix(1.,vivid,up)),0.); c=mix(c*kk,top*(Y*kk/Yt),clamp((1.-kk)*1.25,0.,.72)*up*ct*max(noon,clamp((vivid-1.08)*2.4,0.,1.)));
- c=mix(c,mix(c,cs,.85),(1.-ct)*(1.-al)*(1.-md)*clamp((1.-kk)*2.,0.,1.)*up);
- c=mix(c,top,smoothstep(soft,0.,edge-g.y));
- c=mix(12.92*c,1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055,step(.0031308,c)); float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); o=vec4(c+(n-.5)/255.,1.);
+ vec3 bl=disc/26.*(.55*exp(-as_*as_/3.2)+.16*exp(-as_/3.6)+.035*exp(-as_/11.)); bg+=bl*mix(.55,1.,vis)*1.5; col+=bl*veil*vis*1.5;
+ vec2 mu=vec2(moonD.x/max(-moonD.z,.01)*f+.5-cx,1.-(moonD.y/max(-moonD.z,.01)*f+yh)/part); float mv=ready>0.&&mu.y>0.?1.-smoothstep(.1,.9,textureLod(tMask,clamp(mu,0.,1.),4.).r):1.;
+ vec3 mh=halo*(.55*exp(-am*am/7.)+.20*exp(-am/4.)); bg+=mh*mix(.35,1.,mv); col+=mh*.3*mv; float mo=max(md,smoothstep(6.5,1.7,am)*step(1e-5,halo.b)*smoothstep(calm-.005,calm-.07,g.y));
+ vec3 c=clamp((bg*(2.51*bg+.03))/(bg*(2.43*bg+.59)+.14),0.,1.); float up=smoothstep(calm-ramp,calm,g.y)*(1.-mo); float Y=dot(c,vec3(.2126,.7152,.0722)); float lim=exp(mix(log(1.6),log(cap),up)); float kk=pow(1.+pow(Y/lim,4.),-.25); float Yt=max(dot(top,vec3(.2126,.7152,.0722)),1e-4); c=max(mix(vec3(Y),c,mix(1.,vivid,up)),0.); c=mix(c*kk,top*(Y*kk/Yt),clamp((1.-kk)*1.25,0.,.72)*up*max(noon,clamp((vivid-1.08)*2.4,0.,1.)));
+ c=mix(c,top,smoothstep(soft,0.,edge-g.y)); float n=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;
+ o0=vec4(mix(12.92*c,1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055,step(.0031308,c))+n,up);
+ c=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.);
+ o1=vec4(mix(12.92*c,1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055,step(.0031308,c))+n,al);
 }`;
+  /* The light pass, many times a second: clouds behind the court, mist on the fields, the moving water, the lamps */
+  const LIVE = `#version 300 es
+precision highp float; precision highp sampler2D;
+in vec2 uv; out vec4 o;
+uniform sampler2D tBack,tLand,tMask,tLamp,tNA,tNB,tNC,tFA,tFB,tFC,tOrder,tNoise;
+uniform vec2 size,gap,shift,shown; uniform float f,yh,part,t,lamp,lit,calm,ramp,cap,mist;
+uniform vec3 wa,ma,cloud,moon,amb,farc,mistc; uniform vec2 wb,mb;
+const vec3 LU=vec3(.2126,.7152,.0722);
+vec3 dec(vec3 v){vec3 y=pow(v,vec3(2.2));return y/max(vec3(1.)-y,vec3(.004));}
+vec3 tone(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+vec3 enc(vec3 c){return mix(12.92*c,1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055,step(.0031308,c));}
+vec3 back(vec3 s){vec3 y=min(mix(s/12.92,pow((s+.055)/1.055,vec3(2.4)),step(.04045,s)),.985),a=2.51-2.43*y,b=.03-.59*y;return(-b+sqrt(max(b*b+4.*a*.14*y,0.)))/(2.*a);}
+/* One long row of clouds. Six pictures of light, mixed for where the sun and moon stand now */
+vec4 puff(sampler2D A,sampler2D B,sampler2D C,vec2 q,vec2 gx,vec2 gy,float hz,float lim){float a=textureGrad(C,q,gx,gy).r;if(a<.006)return vec4(0);vec3 p=dec(textureGrad(A,q,gx,gy).rgb),r=dec(textureGrad(B,q,gx,gy).rgb);
+ vec3 l=((dot(p,wa)+dot(r.xy,wb))*cloud+(dot(p,ma)+dot(r.xy,mb))*moon*.55+r.z*amb)/a;l=tone(mix(l,farc,hz));float Y=dot(l,LU);return vec4(enc(l*pow(1.+pow(Y/lim,4.),-.25)),a);}
+void main(){
+ vec2 g=vec2(uv.x,uv.y*size.y/size.x),q=vec2(uv.x,1.-g.y/part); ivec2 px=ivec2(gl_FragCoord.xy); vec4 s=texelFetch(tBack,px,0); vec3 c=s.rgb;
+ if(q.y<=0.){o=vec4(c,1.);return;}
+ float al=texelFetch(tLand,px,0).a; vec3 mk=texture(tMask,q).rgb; float k=.42826/f;
+ if(al<.995){ float side=1.-smoothstep(gap.x-.03,gap.x+.13,g.x)*smoothstep(gap.y+.03,gap.y-.17,g.x),up=smoothstep(calm-ramp,calm,g.y); float lim=exp(mix(log(1.6),log(cap),up*side)),keep=1.-up*side*.94,h=.004+(g.y-yh)*k;
+  vec2 r=vec2(.5+(g.x-.5)*k,1.-h/.13043),gx=vec2(k/size.x,0.),gy=vec2(0.,k/(.13043*size.x)); float top=smoothstep(0.,.06,r.y)*step(r.y,1.)*smoothstep(part,part-.05,g.y);
+  vec2 rf=vec2((r.x-.5)*1.25+.5-shift.y,1.-(h*1.25-.004)/.13043); vec4 w=puff(tFA,tFB,tFC,rf,gx*1.25,gy*1.25,.46,lim); c=mix(c,w.rgb,w.a*shown.y*keep*top*.92*step(0.,rf.y));
+  w=puff(tNA,tNB,tNC,vec2(r.x-shift.x,r.y),gx,gy,.24,lim); c=mix(c,w.rgb,w.a*shown.x*keep*top); }
+ if(al>0.){ vec2 p=uv,m=q;
+  if(mk.g>.02){ float dn=max(yh-g.y,.004),d=1./dn,x=g.x-.5; vec2 v=vec2(.30,1.)*(sin(d*2.9-t*1.25+x*d*1.7)+.7*sin(d*5.3+t*1.9-x*d*3.1)+.45*sin(d*9.1-t*2.7+x*d*6.3))*dn*.0062; vec2 m2=q+vec2(v.x,-v.y/part); float wet=smoothstep(.86,1.,texture(tMask,m2).g)*smoothstep(.86,1.,mk.g); p=uv+v*vec2(1.,size.x/size.y)*wet; m=q+(m2-q)*wet; }
+  vec3 l=texture(tLand,p).rgb;
+  if(lamp>.002){ vec2 or=texture(tOrder,q).rg; float on=smoothstep(or.r*.9,or.r*.9+.1,lit),fl=1.+.30*(texture(tNoise,vec2(or.g*7.+q.x*1.5,t*.11+or.g*3.)).g-.5)+.12*(texture(tNoise,vec2(or.g*13.+q.x*3.,t*.43)).g-.5); l=enc(tone(back(l)+dec(texture(tLamp,m).rgb)*vec3(1.,.47,.15)*lamp*on*fl)); }
+  float dist=(exp2(mk.b*8.)-1.)*50.; if(dist>230.&&mk.g<.5){ float n=texture(tNoise,vec2(g.x*.55/f-t*.0021,(g.y-yh)*2.2+.2)).r*.62+texture(tNoise,vec2(g.x*1.3/f-t*.0034,(g.y-yh)*4.6+.55)).r*.38; float a=smoothstep(270.,1100.,dist)*(1.-.45*smoothstep(1800.,5200.,dist))*exp(-max(0.,g.y-yh)*15./f)*smoothstep(.22,.72,n); l=mix(l,mistc,clamp(a*mist,0.,.9)); }
+  c=mix(c,l,al); }
+ o=vec4(c,1.);
+}`;
+  /* Flags, birds and flames: a few small shapes on top */
+  const VBIT = `#version 300 es
+in vec4 a,b;uniform float ar;out vec2 q;flat out vec4 k;void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);q=c*2.-1.;k=b;vec2 p=a.xy+q*a.zw*.5;gl_Position=vec4(p.x*2.-1.,p.y*2.*ar-1.,0,1);}`;
+  const BITS = `#version 300 es
+precision highp float;in vec2 q;flat in vec4 k;out vec4 o;uniform float t;uniform vec3 cloth,wing;
+void main(){ float a=0.;vec3 c=vec3(0);
+ if(k.x<.5){float x=q.x*.5+.5,w=sin(x*7.-t*4.1+k.y)*.17*x+sin(x*12.-t*6.3+k.y*2.)*.05*x+x*.10,h=.44*(1.-.84*x),y=q.y+w;float e=fwidth(y)*.9,ex=fwidth(x);a=smoothstep(h+e,h-e,abs(y))*smoothstep(0.,ex,x)*smoothstep(1.,1.-ex*2.,x);c=cloth*(1.+.26*cos(x*7.-t*4.1+k.y));}
+ else if(k.x<1.5){float s=sin(t*k.z+k.y),x=abs(q.x),y=q.y-(s*.55*x*(1.6-x)-.12*s-.05);float e=max(fwidth(q.y)*.9,.02),th=.16*(1.-x)+.05;a=smoothstep(th+e,th-e,abs(y))*smoothstep(1.,.85,x)*k.w;c=wing;}
+ else{float r=length(q);a=0.;float n=.86+.14*sin(t*(5.+k.y*3.)+k.y*40.)*sin(t*(3.1+k.y*2.)+k.y*11.);c=vec3(1.,.55,.20)*pow(max(0.,1.-r),2.6)*k.w*n;o=vec4(c,0.);return;}
+ o=vec4(c*a,a);}`;
   const VERT = "#version 300 es\nin vec2 a;out vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0,1);}";
-  const NAMES = ["tMask", "tSky", "tGlow", "tLamp", "tS0", "tS1", "tM0", "tM1", "tDome", "tNight", "tMoon"];
+  const NAMES = ["tMask", "tSky", "tGlow", "tS0", "tS1", "tM0", "tM1", "tDome", "tNight", "tMoon"];
 
   function painter(canvas, opts) {
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, failIfMajorPerformanceCaveat: true, preserveDrawingBuffer: !!opts.keep }); if (!gl) return null;
-    const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const prog = gl.createProgram(); gl.attachShader(prog, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, make(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog) || "sky: no shader"); return null; }
-    gl.useProgram(prog); const at = {}; const u = (n) => at[n] ??= gl.getUniformLocation(prog, n);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const loc = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    NAMES.forEach((n, i) => gl.uniform1i(u(n), i));
+    const make = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+    const program = (vert, frag, binds = ["a"]) => {
+      const p = gl.createProgram(), at = {}; gl.attachShader(p, make(gl.VERTEX_SHADER, vert)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, frag)); binds.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(p) || gl.getShaderInfoLog(gl.getAttachedShaders(p)[1]) || "sky: no shader"); return null; }
+      const u = (n) => (at[n] ??= gl.getUniformLocation(p, n)); return { use: () => gl.useProgram(p), one: (n, x) => gl.uniform1f(u(n), x), two: (n, x, y) => gl.uniform2f(u(n), x, y), three: (n, x) => gl.uniform3f(u(n), ...x), unit: (n, i) => gl.uniform1i(u(n), i) };
+    };
+    const calmly = program(VERT, FRAG), live = program(VERT, LIVE), bits = program(VBIT, BITS, ["a", "b"]); if (!calmly || !live || !bits) return null;
+    const all = gl.createBuffer(), few = gl.createBuffer(), vFull = gl.createVertexArray(), vFew = gl.createVertexArray();
+    gl.bindVertexArray(vFull); gl.bindBuffer(gl.ARRAY_BUFFER, all); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(vFew); gl.bindBuffer(gl.ARRAY_BUFFER, few); for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); }
+    calmly.use(); NAMES.forEach((n, i) => calmly.unit(n, i));
+    const PARTS = ["tBack", "tLand", "tMask", "tLamp", "tNA", "tNB", "tNC", "tFA", "tFB", "tFC", "tOrder", "tNoise"]; live.use(); PARTS.forEach((n, i) => live.unit(n, i));
     const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     const black = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
     const domes = [tex(), tex()], store = new Map();
+    /* Two grains of soft noise that repeat, for the mist and the flames */
+    const noise = tex(); { const N = 128, d = new Uint8Array(N * N * 4), rnd = (x, y, s) => { const v = sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - floor(v); }, at = (x, y, n, s) => { const i = floor(x), j = floor(y), f = x - i, g = y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g), r = (p, q) => rnd(((p % n) + n) % n, ((q % n) + n) % n, s); return mix(mix(r(i, j), r(i + 1, j), a), mix(r(i, j + 1), r(i + 1, j + 1), a), b); };
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let v = 0, w = 0, k = 0.5; for (let o = 0; o < 4; o++) { const n = 4 << o; v += k * at(x / N * n, y / N * n, n, o); w += k; k *= 0.55; } const i = (y * N + x) * 4; d[i] = 255 * v / w; d[i + 1] = 255 * at(x / N * 32, y / N * 32, 32, 9); d[i + 3] = 255; }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.REPEAT); }
+    /* Which lamp lights which place: a small map of [turn in the round, which flame] */
+    const orders = {}, order = (view) => orders[view] ??= (() => { const W = 96, H = view === "wide" ? 45 : 125, part = VIEWS[view].part, d = new Uint8Array(W * H * 4), list = SPOTS[view].lamps;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = (x + 0.5) / W, v = (1 - (y + 0.5) / H) * part; let s = 1e-9, a = 0, b = 0; for (const [lx, ly, , o] of list) { const w = 1 / pow((u - lx) ** 2 + (v - ly) ** 2 * 1.6 + 2e-5, 2); s += w; a += w * o; b += w * ((lx * 37 + ly * 91) % 1); } const i = (y * W + x) * 4; d[i] = 255 * a / s; d[i + 1] = 255 * b / s; d[i + 3] = 255; }
+      const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); return t; })();
+    /* Sky and court for this minute wait here, for the light pass to draw over */
+    const frame = gl.createFramebuffer(); let sheets = null; const room = (w, h) => { if (sheets?.w === w && sheets.h === h) return; sheets?.t.forEach((t) => gl.deleteTexture(t)); sheets = { w, h, t: [tex(), tex()] }; gl.bindFramebuffer(gl.FRAMEBUFFER, frame); sheets.t.forEach((t, i) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); }); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
     /* Pictures: fetched once, kept while they are near in time */
     const get = (name) => { let e = store.get(name); if (e) { e.used = performance.now(); return e; } e = { used: performance.now(), tex: null }; store.set(name, e);
-      e.wait = (async () => { const img = new Image(); img.decoding = "async"; img.src = opts.url(name); await img.decode(); const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); if (/^\w+-(sun|moon\d|sky|lamp|east|west|mask)/.test(name)) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } e.tex = t; })().catch(() => { store.delete(name); throw 0; }); return e; };
-    const need = (L, mini) => { const z = mini ? "mini" : opts.size(), n = (s) => `${L.view}-${s}-${z}`, a = pair(P, L.p > 1.5 ? L.p - 1.5 : L.p), b = pair(Q, L.q), sunOn = max(...L.cloud, ...L.sun) > 1e-4, moonOn = max(...L.moon) > 1e-4;
-      return { a, b, list: { tMask: n("mask"), tSky: n("sky"), tGlow: max(...L.glow) > 1e-4 ? n(L.east ? "east" : "west") : "", tLamp: L.lamp > 0.002 ? n("lamp") : "", tS0: sunOn ? n("sun" + a[0]) : "", tS1: sunOn ? n("sun" + a[1]) : "", tM0: moonOn ? n("moon" + b[0]) : "", tM1: moonOn ? n("moon" + b[1]) : "", tMoon: moonOn ? "moon" : "" } }; };
-    const load = (L, mini) => Promise.all(Object.values(need(L, mini).list).filter(Boolean).map((n) => get(n).wait));
+      e.wait = (async () => { const img = new Image(); img.decoding = "async"; img.src = opts.url(name); await img.decode(); const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); if (/^\w+-(sun|moon\d|sky|lamp|east|west|mask|[abc]$)/.test(name)) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } if (/^(near|far)/.test(name)) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); e.tex = t; e.since = performance.now(); })().catch(() => { store.delete(name); throw 0; }); return e; };
+    const need = (L) => { const z = opts.size(), n = (s) => `${L.view}-${s}-${z}`, a = pair(P, L.p > 1.5 ? L.p - 1.5 : L.p), b = pair(Q, L.q), sunOn = max(...L.cloud, ...L.sun) > 1e-4, moonOn = max(...L.moon) > 1e-4;
+      return { a, b, lamp: L.lamp > 0.002 ? n("lamp") : "", list: { tMask: n("mask"), tSky: n("sky"), tGlow: max(...L.glow) > 1e-4 ? n(L.east ? "east" : "west") : "", tS0: sunOn ? n("sun" + a[0]) : "", tS1: sunOn ? n("sun" + a[1]) : "", tM0: moonOn ? n("moon" + b[0]) : "", tM1: moonOn ? n("moon" + b[1]) : "", tMoon: moonOn ? "moon" : "" } }; };
+    const ROWS = ["near-a", "near-b", "near-c", "far-a", "far-b", "far-c"], load = (L) => { const m = need(L); return Promise.all([...Object.values(m.list), m.lamp].filter(Boolean).map((n) => get(n).wait)); };
     const float = (t, g, k, m) => { const d = new Float32Array(GW * GH * 4); for (let i = 0; i < GW * GH; i++) { for (let c = 0; c < 3; c++) d[i * 4 + c] = g[i * 3 + c] * k * (m ? m[c] : 1); d[i * 4 + 3] = 1; } gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, GW, GH, 0, gl.RGBA, gl.FLOAT, d); };
     const draw = (L, calm) => {
-      const { a, b, list } = need(L), v = L.v, w = canvas.width, h = canvas.height; let ready = 1;
+      const { a, b, list, lamp } = need(L), v = L.v, w = canvas.width, h = canvas.height; let ready = 1;
+      room(w, h); calmly.use(); gl.bindVertexArray(vFull); gl.disable(gl.BLEND);
       float(domes[0], L.sky, L.expo); float(domes[1], L.msky, L.expo * L.mk, L.MC);
       NAMES.forEach((n, i) => { gl.activeTexture(gl.TEXTURE0 + i); let t = n === "tDome" ? domes[0] : n === "tNight" ? domes[1] : black;
-        if (list[n]) { const name = list[n], small = name.replace(/-[^-]+$/, "-mini"); t = store.get(name)?.tex || store.get(small)?.tex; if (!t) { t = black; if (n !== "tMoon") ready = 0; } }
+        if (list[n]) { t = store.get(list[n])?.tex; if (!t) { t = black; if (n !== "tMoon") ready = 0; } }
         gl.bindTexture(gl.TEXTURE_2D, t); });
-      const one = (n, x) => gl.uniform1f(u(n), x), three = (n, x) => gl.uniform3f(u(n), ...x);
-      gl.uniform2f(u("size"), w, h); one("f", v.f); one("cx", v.cx); one("yh", v.yh); one("part", v.part); one("sf", a[2]); one("mf", b[2]); one("lamp", L.lamp * 1.6); one("veil", L.veil); one("vivid", vivid(L)); one("noon", 0.9 * step(12, 34, L.alt)); one("stars", L.stars); one("haze", L.haze); one("ready", ready);
+      const { one, two, three } = calmly; two("size", w, h); one("f", v.f); one("cx", v.cx); one("yh", v.yh); one("part", v.part); one("sf", a[2]); one("mf", b[2]); one("veil", L.veil); one("vivid", vivid(L)); one("noon", 0.9 * step(12, 34, L.alt)); one("stars", L.stars); one("haze", L.haze); one("ready", ready); one("quiet", mix(0.94, 0.86, step(4, 20, L.alt)));
       one("calm", calm.y); one("ramp", calm.ramp); one("cap", CAP + 0.022); one("spin", L.hour * 15 * RAD); one("edge", calm.edge ?? h / w); one("soft", calm.soft ?? 0.38 * h / w); three("top", topColour(L));
-      three("sunD", aim(L.az, L.alt)); three("moonD", aim(L.mAz, L.mAlt)); three("sun", L.sun); three("cloud", L.cloud); three("amb", L.amb); three("glow", L.glow); three("moon", L.moon); three("disc", L.disc); three("halo", L.halo); three("base", [0.0035, 0.0055, 0.0125].map((x) => x * step(0, -9, L.real)));
-      gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); return ready;
+      three("sunD", aim(L.glowAz, L.alt)); three("moonD", aim(L.mAz, L.mAlt)); three("sun", L.sun); three("amb", L.amb); three("glow", L.glow); three("moon", L.moon); three("disc", L.disc); three("halo", L.halo); three("base", [0.0035, 0.0055, 0.0125].map((x) => x * step(0, -9, L.real)));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      now = { L, calm, w, h, mask: store.get(list.tMask)?.tex, lamp: store.get(lamp)?.tex, far: farLight(L), sunW: sixWays(aim(L.az, max(L.alt, 4))), moonW: sixWays(aim(L.mAz, L.mAlt + 4)) }; return ready;
     };
-    const tidy = () => { const old = [...store].filter(([n, e]) => e.tex && !/mini|moon$/.test(n)).sort((x, y) => x[1].used - y[1].used); while (old.length > 9) { const [n, e] = old.shift(); gl.deleteTexture(e.tex); store.delete(n); } };
-    /* Cut one big sheet of small pictures into its tiles, on the graphics chip so the page never stops */
-    const cut = (sheet, w, h, cols, names) => {
-      const big = tex(), from = gl.createFramebuffer(), to = gl.createFramebuffer(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from); gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, big, 0); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to);
-      names.forEach((n, i) => { const t = tex(), x = (i % cols) * w, y = floor(i / cols) * h; gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.blitFramebuffer(x, y, x + w, y + h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); store.set(n, { tex: t, used: 0 }); });
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(from); gl.deleteFramebuffer(to); gl.deleteTexture(big);
+    /* move(): the light pass. `s` is the time in seconds, `still` leaves out what only makes sense in motion */
+    let now = null, begun = 0;
+    const move = (s, still) => {
+      if (!now || !sheets || !now.mask || sheets.w !== canvas.width || sheets.h !== canvas.height) return; const { L, calm, w, h, far } = now, v = L.v, tall = L.view === "tall", t = still ? 40 : s % 7200, spots = SPOTS[L.view];
+      if (L.lamp > 0.002) begun ||= s; else begun = 0; // on a night visit the lamps are lit one after another, once
+      const lit = min(step2(2.6, -4.4, L.real), still ? 1 : (s - begun) / 6), rows = ROWS.map((n) => store.get(n)?.tex), age = (n) => still ? 1 : clamp((performance.now() - (store.get(n)?.since ?? 1e15)) / 1400);
+      const shown = [rows[0] && rows[1] && rows[2] ? age("near-c") : 0, rows[3] && rows[4] && rows[5] ? age("far-c") : 0];
+      live.use(); gl.bindVertexArray(vFull); gl.disable(gl.BLEND); gl.viewport(0, 0, w, h);
+      [sheets.t[0], sheets.t[1], now.mask, now.lamp || black, ...rows.map((x) => x || black), order(L.view), noise].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
+      live.two("size", w, h); live.two("gap", ...(calm.gap || [0.36, 0.72])); live.two("shift", (START.near + s * 0.0033) % 1, (START.far + s * 0.0019) % 1); live.two("shown", ...shown);
+      live.one("f", v.f); live.one("yh", v.yh); live.one("part", v.part); live.one("t", t); live.one("lamp", now.lamp ? 1.15 * mix(0.55, 1, L.lamp) * step(0, 0.02, L.lamp) : 0); live.one("lit", lit); live.one("calm", calm.y); live.one("ramp", calm.ramp); live.one("cap", CAP + 0.022);
+      live.one("mist", mix(0.62, 0.34, step(8, 30, L.alt))); live.three("wa", now.sunW.slice(0, 3)); live.two("wb", now.sunW[3], now.sunW[4]); live.three("ma", now.moonW.slice(0, 3)); live.two("mb", now.moonW[3], now.moonW[4]);
+      live.three("cloud", L.cloud.map((x) => x * mix(1, 1.18, step(4, 20, L.alt)))); live.three("moon", L.moon); live.three("amb", L.amb.map((x, i) => x + L.glow[i] * 0.7)); live.three("farc", far); live.three("mistc", far.map((x) => srgb(curve(x * 1.05)))); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (still) return;
+      /* small shapes */
+      const list = [], add = (...x) => list.push(...x), lightOn = L.sun.map((x, i) => x * 1.1 + L.amb[i] * 0.9 + L.glow[i] * 0.4 + L.moon[i] * 0.4);
+      for (const [x, y, k] of spots.flags) add(x + 2.05 * k, y - 1.15 * k, 4.1 * k, 3 * k, 0, x * 40, 0, 1);
+      const go = (s % 75) / 21; if (L.alt > 3 && go < 1) { const n = tall ? 5 : 7, wide = tall ? 1.7 : 1; for (let i = 0; i < n; i++) { const j = (i + 1) >> 1, d = i % 2 ? -1 : 1, z = (tall ? 0.017 : 0.0072) * (1 - j * 0.05); add(1.08 - go * 1.2 - (-j * 0.021 + ((i * 7) % 5) * 0.002) * wide, v.yh + (tall ? 0.32 : 0.083) + sin(go * 5) * 0.012 + d * j * 0.0062 * wide + sin(s * 0.7 + i) * 0.0012, z, z * 0.9, 1, i * 2.1, 7.5 + (i % 3), 0.62); } }
+      if (now.lamp) for (const [x, y, k, o] of spots.lamps) { const on = step(o * 0.9, o * 0.9 + 0.1, lit); if (on > 0) { const z = max(k * 3.4, 7 / w); add(x, y, z, z, 2, (x * 37 + y * 91) % 1, 0, on * 0.42 * mix(0.3, 1, L.lamp)); } }
+      if (!list.length) return; const cloth = [0.105, 0.022, 0.026].map((x, i) => srgb(curve(x * lightOn[i] + far[i] * 0.10))), wing = lightOn.map((x) => srgb(curve(x * 0.10 + far[1] * 0.12)));
+      bits.use(); gl.bindVertexArray(vFew); gl.bindBuffer(gl.ARRAY_BUFFER, few); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bits.one("t", t); bits.one("ar", w / h); bits.three("cloth", cloth); bits.three("wing", wing); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length / 8); gl.disable(gl.BLEND);
     };
-    return { gl, load, draw, tidy, need, get, cut };
+    const rows = () => Promise.all(ROWS.map((n) => get(n).wait)).catch(() => {});
+
+    const tidy = () => { const old = [...store].filter(([n, e]) => e.tex && !/^(near|far)|moon$/.test(n)).sort((x, y) => x[1].used - y[1].used); while (old.length > 9) { const [n, e] = old.shift(); gl.deleteTexture(e.tex); store.delete(n); } };
+    return { gl, load, rows, draw, move, tidy };
   }
 
   /* ---- On the page: one canvas behind the first screen, redrawn every few seconds as the real light changes.
@@ -189,7 +276,7 @@ void main(){
     const site = window.taksh; if (!site || site.scene) return;
     const small = matchMedia("(max-width:700px)"), view = () => (small.matches ? "tall" : "wide"), DIR = "/assets/taxila/";
     const canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true");
-    let paint = null, L = null, box = null, hero = null, facts = null, plain = false, seen = true, turn = 0, wait = 0;
+    let paint = null, L = null, box = null, hero = null, facts = null, plain = false, seen = true, turn = 0, wait = 0, fine = 1, slow = 0, last = 0, loop = 0;
     const lightAt = (h) => (L && L.hour === h && L.view === view() ? L : (L = light(site.day, h, view())));
     site.sky = (h) => { lightAt(h); return [css(topColour(L)), css(lowColour(L))]; };
 
@@ -205,18 +292,30 @@ void main(){
     };
 
     const fit = () => {
-      const w = canvas.clientWidth * min(devicePixelRatio || 1, 2), W = Math.round(min(w, view() === "wide" ? 2560 : 1080)), H = Math.round(W * canvas.clientHeight / canvas.clientWidth);
+      const w = canvas.clientWidth * min(devicePixelRatio || 1, 2), W = Math.round(min(w, view() === "wide" ? 2560 : 1080) * (moving() ? fine : 1)), H = Math.round(W * canvas.clientHeight / canvas.clientWidth);
       if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-      const a = canvas.getBoundingClientRect(), b = facts.getBoundingClientRect(), c = hero.getBoundingClientRect(); return { y: (a.bottom - b.bottom) / a.width, ramp: view() === "wide" ? 0.13 : 0.3, edge: min(H / W, (a.bottom - c.top) / a.width), soft: min(0.5, 260 / a.width) };
+      const a = canvas.getBoundingClientRect(), b = facts.getBoundingClientRect(), c = hero.getBoundingClientRect(), wide = view() === "wide";
+      /* the free space between the two columns of words, where clouds may be brighter */
+      const [l, r] = [facts.firstElementChild, facts.lastElementChild].map((el) => { const q = document.createRange(); q.selectNodeContents(el); return q.getBoundingClientRect(); });
+      return { y: (a.bottom - b.bottom) / a.width, ramp: wide ? 0.1 : 0.3, gap: wide ? [(l.right - a.left) / a.width, (r.left - a.left) / a.width] : [2, 3], edge: min(H / W, (a.bottom - c.top) / a.width), soft: min(0.5, 260 / a.width) };
     };
+    /* Movement: about 30 pictures a second, only while this part of the page is on the screen. A slow computer gets fewer
+       dots first, and a picture that stands still if that does not help. So does anyone who asked for less motion */
+    const less = matchMedia("(prefers-reduced-motion:reduce)"), moving = () => !less.matches && fine > 0.5; let rowed = false;
+    const run = () => { if (!loop) { last = 0; loop = requestAnimationFrame(next30); } };
+    const next30 = (at) => {
+      loop = 0; if (!paint || !box || !seen || !moving() || !canvas.classList.contains("on")) return; loop = requestAnimationFrame(next30);
+      const gone = at - last; if (gone < 31) return; if (last && gone < 250) { slow = mix(slow, gone, 0.04); if (slow > 62) { slow = 34; fine -= 0.25; update(); return; } } last = at; paint.move(Date.now() / 1e3);
+    };
+    less.addEventListener("change", () => update());
     const update = async () => {
       if (plain) return still();
       if (!paint || !box || !seen || !canvas.clientWidth) return; const me = ++turn, l = lightAt(site.hour); fit();
       try { await paint.load(l); } catch { if (!canvas.classList.contains("on")) simple(); return; }
       if (me !== turn || !paint || !box || !canvas.clientWidth) return; paint.tidy();
-      if (paint.draw(l, fit())) { canvas.classList.add("on"); site.drawn = l.hour; }
+      if (paint.draw(l, fit())) { paint.move(Date.now() / 1e3, !moving()); canvas.classList.add("on"); site.drawn = l.hour; run(); if (!rowed) { rowed = true; paint.rows().then(update); } }
     };
-    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); paint = null; });
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); paint = null; rowed = false; });
     canvas.addEventListener("webglcontextrestored", () => { setup(); update(); });
     const eye = new IntersectionObserver((list) => { const was = seen; seen = list[list.length - 1].isIntersecting; if (seen && !was) update(); });
     const size = new ResizeObserver(() => { cancelAnimationFrame(wait); wait = requestAnimationFrame(update); });

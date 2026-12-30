@@ -103,7 +103,7 @@ html:not(.at-top) .brand-nst,.at-top .brand-taksh{opacity:0}
 /* Takshashila, behind it all: our own 3D model, lit by sky.js for the present minute. The box starts at the top of the spire,
    right under the date and timer; the picture hangs from its foot, so its sky reaches up behind everything above */
 .scene{--w:max(100vw,1080px);position:relative;z-index:-2;flex:none;width:100vw;height:calc(var(--w)*.306);margin-top:calc(var(--w)*.012);pointer-events:none}
-.scene::before,.scene canvas{content:"";position:absolute;bottom:0;left:calc((100vw - var(--w))*.8);width:var(--w);aspect-ratio:16/13}
+.scene::before,.scene canvas{content:"";position:absolute;bottom:0;left:calc((100vw - var(--w))*.5);width:var(--w);aspect-ratio:16/13}
 .scene::before{background:50% 100%/100% auto no-repeat}
 /* Until the picture is ready: the same sky, without the clouds and buildings */
 .hero .scene::before{background-image:var(--still,linear-gradient(var(--top) 12%,var(--low) 78%))}
@@ -241,6 +241,8 @@ mark{display:inline-block;padding:0 .14em .08em;line-height:1;margin-inline:-.04
 /* Tomorrow is always a dawn */
 .cta .scene{left:50%;margin-top:var(--s5);transform:translateX(-50%)}
 .cta .scene::before{background-image:url(/assets/taxila/tomorrow-1x.webp);background-image:image-set(url(/assets/taxila/tomorrow-1x.avif) 1x type("image/avif"),url(/assets/taxila/tomorrow-2x.avif) 2x type("image/avif"),url(/assets/taxila/tomorrow-1x.webp) 1x type("image/webp"));-webkit-mask:linear-gradient(transparent var(--fade-a,6%),#000 var(--fade-b,42%));mask:linear-gradient(transparent var(--fade-a,6%),#000 var(--fade-b,42%))}
+/* The words sit right above the spire here, so the picture is lower */
+@media (min-width:701px){.cta .scene::before{bottom:calc(var(--w)*-.1)}}
 .cta h2{font-size:clamp(4rem,14vw,14.5rem);line-height:.86;letter-spacing:-.06em}
 .cta h2 em{display:block;color:var(--acc);white-space:nowrap}
 .cta p{margin-block:clamp(40px,5vw,72px) var(--s4);font-size:1.25rem;font-weight:500}
@@ -272,12 +274,14 @@ main:focus{outline:none}
 /* The spire starts right under the text, as on the home page. The picture is cut at the base, so the next section shows
    on the first screen and the page does not look finished */
 .intro .scene{height:min(calc(var(--w)*.306),42svh)}
-.intro .scene::before,.intro .scene canvas{bottom:auto;top:calc(var(--w)*-.5065)}
+.intro .scene::before,.intro .scene canvas{bottom:auto;top:calc(var(--w)*-.3875)}
 .intro .scene::after{content:none}
 .intro .facts{column-gap:clamp(32px,8vw,120px)}
 .intro .facts>:first-child{max-width:36ch}
 .intro .facts>:last-child{justify-self:end;max-width:30ch;margin:0;text-align:right}
 .intro:has(.numbers) .scene{height:min(calc(var(--w)*.306),26svh)}
+/* The words of an event stand at the sides, so the spire rises between them */
+@media (min-width:701px){.intro:has(.numbers) .scene::before,.intro:has(.numbers) .scene canvas{top:calc(var(--w)*-.3875 - clamp(90px,14vw,200px))}}
 .intro .facts>.numbers{max-width:none}
 .intro .facts .tag{margin:0}
 .intro .numbers{flex-direction:column;align-items:flex-end}
@@ -400,7 +404,7 @@ main:focus{outline:none}
   .go{flex-direction:column;align-items:stretch}
   .count{align-items:stretch}
   .scene{--w:100vw;height:calc(var(--w)*.87)}
-  .hero .scene{align-self:center;margin-top:44px}
+  .hero .scene{align-self:center;margin-top:16px}
   .scene::before,.scene canvas{left:0;aspect-ratio:6/13}
   html:not(.js) .hero .scene::before{background-image:linear-gradient(var(--top) 12%,transparent 42%),url(/assets/taxila/still-noon-tall.webp)}
   .cta .scene::before{background-image:url(/assets/taxila/tomorrow-phone.webp);background-image:image-set(url(/assets/taxila/tomorrow-phone.avif) type("image/avif"),url(/assets/taxila/tomorrow-phone.webp) type("image/webp"))}
@@ -420,7 +424,7 @@ main:focus{outline:none}
   .intro .numbers>:nth-child(2){grid-column:span 2}
   .intro .scene{height:min(calc(var(--w)*.87),32svh)}
   .intro:has(.numbers) .scene{height:min(calc(var(--w)*.87),24svh)}
-  .intro .scene::before,.intro .scene canvas{top:calc(var(--w)*-1.2967)}
+  .intro .scene::before,.intro .scene canvas{top:calc(var(--w)*-1.3917)}
   .tabs ul{gap:20px}
   .when{padding-bottom:var(--s6)}
   .stages{grid-template-columns:1fr}
