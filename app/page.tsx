@@ -72,14 +72,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section paper past" id="past-speakers">
-        <div className="wrap">
-          <div className="head">
-            <h2>Past speakers</h2>
-            <p className="sub">Industry leaders who have already taught our builders, at Shark Sphere Masterclasses.</p>
-          </div>
-          <PastSpeakers />
-        </div>
+      <section className="ink past" id="past-speakers" aria-labelledby="past-speakers-title">
+        <PastSpeakers />
       </section>
 
       <section className="pass-wrap paper" aria-labelledby="pass-title">
@@ -206,7 +200,8 @@ export default async function HomePage() {
             ? <Link className="btn btn-light" href="/register">Register</Link>
             : <AddToCalendar />}
         </div>
-        <div className="scene" aria-hidden="true" />
+        {/* public/sky.js puts the sky of this hour in here too */}
+        <div className="scene" aria-hidden="true" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
       </section>
 
       <section className="section paper" id="faq">
