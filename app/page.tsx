@@ -200,7 +200,8 @@ export default async function HomePage() {
             ? <Link className="btn btn-light" href="/register">Register</Link>
             : <AddToCalendar />}
         </div>
-        <div className="scene" aria-hidden="true" />
+        {/* public/sky.js puts the sky of this hour in here too */}
+        <div className="scene" aria-hidden="true" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
       </section>
 
       <section className="section paper" id="faq">

@@ -50,7 +50,7 @@ h3{font-size:1.375rem;line-height:1.2;letter-spacing:-.02em}
 .hero::after,.pass-wrap::after,.campus::after,#speakers::after{content:"";position:absolute;inset:auto 0 -1px;z-index:-1;height:var(--d);background:var(--next);-webkit-mask:url(/assets/img/dissolve.svg) 50% 100%/auto 100% repeat-x;mask:url(/assets/img/dissolve.svg) 50% 100%/auto 100% repeat-x}
 .hero,.campus{--next:var(--paper)}
 .pass-wrap{--next:var(--ink)}
-#speakers{--next:var(--twilight);--d:calc(clamp(240px,34vw,520px)*var(--k,1))}
+#speakers{--next:var(--twilight);--d:clamp(240px,34vw,520px)}
 /* Overlap by two pixels, so no hairline shows where two sections meet */
 .site :is(main>section+section,.footer){position:relative;margin-top:-2px}
 
@@ -100,14 +100,14 @@ html:not(.at-top) .brand-nst,.at-top .brand-taksh{opacity:0}
 .timer[hidden],.film-row[hidden]{display:none}
 .timer span{font-size:1rem;line-height:1.4}
 .timer b{display:block;min-width:2ch;font-size:clamp(2rem,3.2vw,2.875rem);line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-/* Takshashila, behind it all: our own 3D model, lit by sky.js for the present minute. The box starts at the top of the spire,
-   right under the date and timer; the picture hangs from its foot, so its sky reaches up behind everything above */
-.scene{--w:max(100vw,1080px);position:relative;z-index:-2;flex:none;width:100vw;height:calc(var(--w)*.306);margin-top:calc(var(--w)*.012);pointer-events:none}
+/* Takshashila, behind it all: our own 3D model, lit by sky.js for the present minute. The golden top of the
+   dome stands right under the timer and the lower houses lie beside the button; the sky reaches up behind everything above */
+.scene{--w:max(100vw,1080px);position:relative;z-index:-2;flex:none;width:100vw;height:calc(var(--w)*.29);margin-top:calc(var(--w)*.012 - 66px);pointer-events:none}
 .scene::before,.scene canvas{content:"";position:absolute;bottom:0;left:calc((100vw - var(--w))*.5);width:var(--w);aspect-ratio:16/13}
 .scene::before{background:50% 100%/100% auto no-repeat}
 /* Until the picture is ready: the same sky, without the clouds and buildings */
-.hero .scene::before{background-image:var(--still,linear-gradient(var(--top) 12%,var(--low) 78%))}
-html:not(.js) .hero .scene::before{background-image:linear-gradient(var(--top) 12%,transparent 42%),url(/assets/taxila/still-noon-wide.webp)}
+:is(.hero,.cta) .scene::before{background-image:var(--still,linear-gradient(var(--top) 12%,var(--low) 78%))}
+html:not(.js) :is(.hero,.cta) .scene::before{background-image:linear-gradient(var(--top) 12%,transparent 42%),url(/assets/taxila/still-noon-wide.webp)}
 .scene canvas{opacity:0;transition:opacity .6s}
 .scene canvas.on{opacity:1}
 .hero .scene::after{content:"";position:absolute;inset:auto 0 -1px;height:calc(var(--w)*.08);background:linear-gradient(transparent,var(--floor))}
@@ -240,11 +240,8 @@ mark{display:inline-block;padding:0 .14em .08em;line-height:1;margin-inline:-.04
 
 /* 8 Call to action and footer */
 .cta{position:relative;isolation:isolate;overflow:hidden;padding-top:clamp(24px,5vw,72px);text-align:center}
-/* Tomorrow is always a dawn */
+/* The same sky as the first screen, at the same hour (public/sky.js) */
 .cta .scene{left:50%;margin-top:var(--s5);transform:translateX(-50%)}
-.cta .scene::before{background-image:url(/assets/taxila/tomorrow-1x.webp);background-image:image-set(url(/assets/taxila/tomorrow-1x.avif) 1x type("image/avif"),url(/assets/taxila/tomorrow-2x.avif) 2x type("image/avif"),url(/assets/taxila/tomorrow-1x.webp) 1x type("image/webp"));-webkit-mask:linear-gradient(transparent var(--fade-a,6%),#000 var(--fade-b,42%));mask:linear-gradient(transparent var(--fade-a,6%),#000 var(--fade-b,42%))}
-/* The words sit right above the spire here, so the picture is lower */
-@media (min-width:701px){.cta .scene::before{bottom:calc(var(--w)*-.1)}}
 .cta h2{font-size:clamp(4rem,14vw,14.5rem);line-height:.86;letter-spacing:-.06em}
 .cta h2 em{display:block;color:var(--acc);white-space:nowrap}
 .cta p{margin-block:clamp(40px,5vw,72px) var(--s4);font-size:1.25rem;font-weight:500}
@@ -282,7 +279,7 @@ main:focus{outline:none}
 [data-theme=dark] :is(.hero,.pass-wrap,.campus,#speakers)::after{content:none}
 [data-theme=dark] .header{transition:none}
 [data-theme=dark] .header.paper{--fg:var(--night)}
-[data-theme=dark] .hero .scene{-webkit-mask:linear-gradient(#000 76%,transparent);mask:linear-gradient(#000 76%,transparent)}
+[data-theme=dark] .hero .scene{-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
 [data-theme=dark] .hero .scene::after{content:none}
 [data-theme=dark] .card-top{display:grid;grid-template-rows:minmax(0,1fr) auto;background:none}
 [data-theme=dark] .card-top::before{content:"";grid-area:1/1;background:#50678f}
@@ -312,17 +309,15 @@ main:focus{outline:none}
 /* First screen: the home page's sky, title and Takshashila, breaking up into the next section */
 .intro{--d:clamp(56px,7vw,110px);padding-bottom:0}
 .intro .dither{max-width:100%;text-align:center}
-/* The spire starts right under the text, as on the home page. The picture is cut at the base, so the next section shows
+/* The dome starts right under the text, as on the home page. The picture is cut at the base, so the next section shows
    on the first screen and the page does not look finished */
-.intro .scene{height:min(calc(var(--w)*.306),42svh)}
-.intro .scene::before,.intro .scene canvas{bottom:auto;top:calc(var(--w)*-.3875)}
+.intro .scene{height:min(calc(var(--w)*.29),42svh);margin-top:calc(var(--w)*.012)}
+.intro .scene::before,.intro .scene canvas{bottom:auto;top:calc(var(--w)*-.5225)}
 .intro .scene::after{content:none}
 .intro .facts{column-gap:clamp(32px,8vw,120px)}
 .intro .facts>:first-child{max-width:36ch}
 .intro .facts>:last-child{justify-self:end;max-width:30ch;margin:0;text-align:right}
-.intro:has(.numbers) .scene{height:min(calc(var(--w)*.306),26svh)}
-/* The words of an event stand at the sides, so the spire rises between them */
-@media (min-width:701px){.intro:has(.numbers) .scene::before,.intro:has(.numbers) .scene canvas{top:calc(var(--w)*-.3875 - clamp(90px,14vw,200px))}}
+.intro:has(.numbers) .scene{height:min(calc(var(--w)*.29),36svh)}
 .intro .facts>.numbers{max-width:none}
 .intro .facts .tag{margin:0}
 .intro .numbers{flex-direction:column;align-items:flex-end}
@@ -444,11 +439,10 @@ main:focus{outline:none}
   .facts{grid-template-columns:1fr;gap:var(--s3)}
   .go{flex-direction:column;align-items:stretch}
   .count{align-items:stretch}
-  .scene{--w:100vw;height:calc(var(--w)*.87)}
+  .scene{--w:100vw;height:calc(var(--w)*.54)}
   .hero .scene{align-self:center;margin-top:16px}
   .scene::before,.scene canvas{left:0;aspect-ratio:6/13}
-  html:not(.js) .hero .scene::before{background-image:linear-gradient(var(--top) 12%,transparent 42%),url(/assets/taxila/still-noon-tall.webp)}
-  .cta .scene::before{background-image:url(/assets/taxila/tomorrow-phone.webp);background-image:image-set(url(/assets/taxila/tomorrow-phone.avif) type("image/avif"),url(/assets/taxila/tomorrow-phone.webp) type("image/webp"))}
+  html:not(.js) :is(.hero,.cta) .scene::before{background-image:linear-gradient(var(--top) 12%,transparent 42%),url(/assets/taxila/still-noon-tall.webp)}
   .timer{justify-content:space-between}
   .timer b{font-size:2.5rem}
   .film{width:calc(100% + 2*var(--side));margin-inline:calc(-1*var(--side))}
@@ -463,9 +457,9 @@ main:focus{outline:none}
   .intro .facts>:last-child{justify-self:start;text-align:left}
   .intro .numbers{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;width:100%}
   .intro .numbers>:nth-child(2){grid-column:span 2}
-  .intro .scene{height:min(calc(var(--w)*.87),32svh)}
-  .intro:has(.numbers) .scene{height:min(calc(var(--w)*.87),24svh)}
-  .intro .scene::before,.intro .scene canvas{top:calc(var(--w)*-1.3917)}
+  .intro .scene{height:min(calc(var(--w)*.54),32svh)}
+  .intro:has(.numbers) .scene{height:min(calc(var(--w)*.54),24svh)}
+  .intro .scene::before,.intro .scene canvas{top:calc(var(--w)*-1.6367)}
   .tabs ul{gap:20px}
   .when{padding-bottom:var(--s6)}
   .stages{grid-template-columns:1fr}
