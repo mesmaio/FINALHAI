@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { DotTitle } from "@/components/DotTitle";
+import { Sky } from "@/components/Sky";
 
 /**
  * The first screen of an inner page: the home page's sky, title and Takshashila.
- * Give it two blocks, for the left and right of the spire.
+ * Give it two blocks, for the left and right under the title.
  */
 export function PageTop({
   title,
@@ -25,7 +26,7 @@ export function PageTop({
       <div className="wrap hero-stack">
         <DotTitle>{title}</DotTitle>
         <div className="facts">{children}</div>
-        {!background && <div className="scene" aria-hidden="true" />}
+        {!background && <Sky />}
       </div>
     </section>
   );

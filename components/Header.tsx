@@ -12,108 +12,72 @@ const LINKS = [
   { label: "Sponsors", href: "/sponsors" },
 ];
 
-const LOOKS = [
-  { look: "dark", label: "Dark" },
-  { look: "mix", label: "Mix" },
-  { look: "light", label: "Light" },
-];
-
-const GROUNDS = ["ink", "paper", "sun", "day"];
-
-function LookButtons() {
-  return (
-    <div className="look" role="group" aria-label="Colours">
-      {LOOKS.map(({ look, label }) => (
-        <button key={look} type="button" data-look={look} title={label}>
-          <i />
-          <span>{label}</span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** Colours the bar like the section under it, and runs the Mix, Dark and Light buttons. */
+/** The bar takes the exact page colour at the spot it sits on, and so do an event's section links. */
 function startBar(bar: HTMLElement) {
+  const clock = window.taksh;
+  if (!clock) return () => {};
   const site = bar.parentElement!;
-  const root = document.documentElement;
   const ends = new AbortController();
-  const { signal } = ends;
-  const dark = () => root.dataset.theme === "dark";
-  const setGround = (ground: string) => {
-    bar.classList.remove(...GROUNDS);
-    bar.classList.add(ground);
+  const parts = [...site.querySelectorAll<HTMLElement>("main > section, .footer")];
+  // The last match is the most exact one.
+  const names = parts.map((p) => Object.keys(clock.parts).findLast((name) => p.matches(name)));
+  const tabs = site.querySelector<HTMLElement>(".tabs");
+  const tabsPart = parts.findIndex((p) => p.contains(tabs));
+
+  const colourAt = (i: number, y: number) => {
+    const s = clock.parts[names[i]!];
+    const box = parts[i].getBoundingClientRect();
+    return clock.blend(s.from, s.to, Math.max(0, ((y - box.top) / box.height - s.hold) / (1 - s.hold)));
   };
 
-  /* Dark theme: the page runs from dark to lighter blue, and the bar takes the exact page colour at the spot it sits on */
-  const parts = [...site.querySelectorAll<HTMLElement>("main > section, .footer")];
-  const morning = parts.findIndex((p) => p.matches("#speakers, .footer"));
-  const dusk = parts.findIndex((p) => p.matches(".campus"));
-  const paintBar = () => {
-    if (!dark()) return;
-    const y = 36;
-    const i = Math.max(0, parts.findLastIndex((p) => p.getBoundingClientRect().top <= y));
-    const box = parts[i].getBoundingClientRect();
-    const css = getComputedStyle(parts[i]);
-    const hold = parseFloat(css.getPropertyValue("--hold")) / 100 || 0;
-    const t = Math.min(1, Math.max(0, ((y - box.top) / box.height - hold) / (1 - hold)));
-    setGround(i >= morning || (i === dusk && t > 0.38) ? "paper" : "ink");
-    bar.style.setProperty(
-      "--bg",
-      `color-mix(in oklab, ${css.getPropertyValue("--to")} ${(t * 100).toFixed(2)}%, ${css.getPropertyValue("--from")})`
-    );
-  };
   const paint = () => {
-    if (dark()) paintBar();
-    else bar.style.removeProperty("--bg");
+    if (!bar.offsetHeight) return; // Next.js keeps this page, but another one is showing
+    const i = Math.max(0, parts.findLastIndex((p) => p.getBoundingClientRect().top <= 36));
+    const s = names[i] && clock.parts[names[i]];
+    let look = "day";
+    if (s) {
+      const colour = colourAt(i, 36);
+      const light = clock.lum(colour) > 0.195;
+      look = light ? "paper" : "ink";
+      bar.style.setProperty("--bg", colour);
+      bar.style.setProperty("--fg", light === s.light ? s.fg : light ? "#0a1230" : "#ffffff");
+      bar.style.transition = s.from === s.to ? "" : "none";
+    } else if (parts[i].classList.contains("backed")) {
+      // An event with its own photo: the bar is midnight blue, like the tint over the photo.
+      look = "ink";
+      bar.style.setProperty("--bg", "#0a1230");
+      bar.style.setProperty("--fg", "#ffffff");
+    } else {
+      bar.style.removeProperty("--bg");
+      bar.style.removeProperty("--fg");
+    }
+    if (!bar.classList.contains(look)) {
+      bar.classList.remove("ink", "paper", "day");
+      bar.classList.add(look);
+    }
+    if (tabs && names[tabsPart]) {
+      const box = tabs.getBoundingClientRect();
+      tabs.style.setProperty("--here", colourAt(tabsPart, box.top + box.height / 2));
+    }
   };
 
   let due = 0;
   addEventListener("scroll", () => {
     due ||= requestAnimationFrame(() => {
       due = 0;
-      paintBar();
+      paint();
     });
-  }, { passive: true, signal });
+  }, { passive: true, signal: ends.signal });
   const resized = new ResizeObserver(paint);
   resized.observe(site);
-
-  let under: IntersectionObserver | undefined;
-  const watchBar = () => {
-    under?.disconnect();
-    under = new IntersectionObserver((list) => {
-      if (dark()) return;
-      for (const e of list) {
-        if (e.isIntersecting) setGround(GROUNDS.find((c) => e.target.classList.contains(c))!);
-      }
-    }, { rootMargin: `-36px 0px ${38 - innerHeight}px 0px` });
-    parts.forEach((p) => under!.observe(p));
-  };
-  watchBar();
-  addEventListener("resize", watchBar, { signal });
-
-  /* Mix, dark or light */
-  const looks = bar.querySelectorAll<HTMLElement>("[data-look]");
-  const showLook = () =>
-    looks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === root.dataset.theme)));
-  looks.forEach((b) =>
-    b.addEventListener("click", () => {
-      root.dataset.theme = b.dataset.look;
-      try {
-        localStorage.setItem("taksh-colours", b.dataset.look!);
-      } catch {}
-      showLook();
-      watchBar();
-      paint();
-    }, { signal })
-  );
-  showLook();
+  const unwatch = clock.watch(paint);
+  paint();
 
   return () => {
     ends.abort();
     cancelAnimationFrame(due);
     resized.disconnect();
-    under?.disconnect();
+    unwatch();
   };
 }
 
@@ -153,13 +117,11 @@ export function Header() {
             {LINKS.map(({ label, href }) => (
               <Link key={href} href={href}>{label}</Link>
             ))}
-            <LookButtons />
           </nav>
           <button className="menu" type="button" aria-expanded={open} aria-controls="nav" onClick={() => setOpen(!open)}>
             {open ? "Close" : "Menu"}
           </button>
           <div className="header-end">
-            <LookButtons />
             <Image className="on-ink" src="/assets/logos/shark-sphere-dark.webp" alt="Shark Sphere" width={202} height={283} loading="eager" />
             <Image className="on-paper" src="/assets/logos/shark-sphere.webp" alt="Shark Sphere" width={171} height={240} loading="eager" />
             <Link className="btn btn-s" href="/register">Register</Link>

@@ -23,11 +23,18 @@ Other commands: `npm run build`, `npm start`, `npm run lint`, `npm test`.
 ## Change the content
 
 - **Events, posters and registration links:** use `/admin`. Changes show on the website immediately.
-- **Background of an event page:** upload it in `/admin`. Without one, the page shows the Takshashila drawing.
+- **Background of an event page:** upload it in `/admin`. Without one, the page shows the sky and Takshashila.
 - **Registration:** add the Unstop link to an event in `/admin`. Until then, the site shows "Registration opens soon."
 - **Past speakers, partners and sponsors:** edit `lib/taksh-data.ts`.
 - **Sponsorship contacts:** edit `app/sponsors/page.tsx`.
-- **Colours:** edit the variables at the top of `app/globals.css`.
+- **Colours:** the page follows the time in Pune. Edit the colours of each section in `public/time.js`. The colours that never change (red, logos, buttons) are at the top of `app/globals.css`.
+
+## The sky and the time of day
+
+- `public/time.js` reads the clock and works out the sunlight in Pune at this minute. It sets the colours of each section. It loads before the page shows, so the colours do not jump.
+- `public/sky.js` draws the sky, the sun or moon, and Takshashila on the first screen. The pictures are in `public/assets/taxila`. Without WebGL it shows still pictures.
+- To see another hour, add `?time=18:00` to an address.
+- The admin panel does not use the time. It always has its light look.
 
 ## Supabase
 
@@ -45,4 +52,4 @@ For a new project:
 
 ## Deploy
 
-Use a host that runs Next.js, for example Vercel. A static file host does not work. Add both values from `.env.example` to the host before you build.
+Use a host that runs Next.js, for example Vercel. A static file host does not work. `vercel.json` tells Vercel that this is a Next.js project. Add both values from `.env.example` to the host before you build.

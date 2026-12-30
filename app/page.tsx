@@ -7,6 +7,7 @@ import { HeroEffects } from "@/components/HeroEffects";
 import { LogoBelt } from "@/components/LogoBelt";
 import { PastSpeakers } from "@/components/PastSpeakers";
 import { SiteShell } from "@/components/SiteShell";
+import { Sky } from "@/components/Sky";
 import { getEvents } from "@/lib/events";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -37,7 +38,7 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-          <div className="scene" role="img" aria-label="A drawing of ancient Takshashila: a great domed stupa with a long stairway, pillared study halls, and a class sitting under a tree"></div>
+          <Sky label="Ancient Takshashila in the light of this hour: stone halls and courtyards stepping up to a great domed stupa, among trees" />
           <div className="film">
             <video poster="/assets/video/film.webp" muted loop playsInline disablePictureInPicture preload="none" aria-hidden="true" tabIndex={-1}></video>
             <div className="film-row" hidden>

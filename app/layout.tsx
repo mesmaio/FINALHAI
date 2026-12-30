@@ -21,23 +21,18 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#0a1230" };
-
-/* Look: "dark" (dark blue at the top, lighter blue by the footer), "mix" (light first screen, then light and dark
-   sections) or "light". Change "mix" at the end to set the default. It runs before the first paint. */
-const THEME_SCRIPT = `(() => {
-  const asked = new URLSearchParams(location.search).get("theme");
-  let t = asked;
-  try { asked ? localStorage.setItem("taksh-colours", asked) : (t = localStorage.getItem("taksh-colours")); } catch {}
-  document.documentElement.dataset.theme = ["mix", "dark", "light"].includes(t) ? t : "mix";
-})();`;
+export const viewport: Viewport = { themeColor: "#0e2a63" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // The admin panel's stylesheet reads data-theme. The website itself takes its colours from the hour.
     <html lang="en" data-theme="mix" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossOrigin="" />
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <link rel="preload" href="/assets/fonts/taksh-pixel-bold.woff2" as="font" type="font/woff2" crossOrigin="" />
+        {/* The clock must run before the first paint, or the page would flash in the wrong colours. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/time.js" />
       </head>
       <body>
         {children}

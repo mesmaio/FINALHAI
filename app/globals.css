@@ -1,25 +1,34 @@
 @font-face{font-family:Jakarta;src:url(/assets/fonts/plus-jakarta-sans.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:Instrument;src:url(/assets/fonts/instrument-serif-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+/* Our own pixel letters, for titles and small headings only */
+@font-face{font-family:"Taksh Pixel";src:url(/assets/fonts/taksh-pixel-light.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Taksh Pixel";src:url(/assets/fonts/taksh-pixel-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Taksh Lines";src:url(/assets/fonts/taksh-lines.woff2) format("woff2");font-display:swap}
 
 /* Colours: the TAKSH set. Midnight indigo first, ice blues on top, berry to act on */
 :root{
   --navy:#1b2a5a; --twilight:#263b7a; --peri:#5b7fc2; --ice:#9dc2e4; --mist:#d6e5f2; --berry:#963541; --berry-deep:#7a2832;
-  --ink:#0a1230; --ink-fg:#fff; --ink-dim:#adc0dc; --ink-line:#30437f; --ink-panel:#16224f; --ink-acc:var(--ice);
+  --ink:#f6f9fc; --ink-fg:#1b2a5a; --ink-dim:#475785; --ink-line:#b3c7de; --ink-panel:#d6e5f2; --ink-acc:var(--berry);
   --paper:#e7eff6; --paper-fg:#1b2a5a; --paper-dim:#475785; --paper-line:#b3c7de; --paper-panel:#d6e5f2; --paper-acc:var(--berry);
   --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:64px; --s7:clamp(88px,12vw,176px);
   --side:clamp(20px,4.4vw,64px);
   --serif:Instrument,Georgia,serif;
+  --top:#2a548f; --low:#5d8bb4; --floor:#1b2a5a; --pop:var(--mist);
 }
-[data-theme=light],[data-theme=mix] .day{--ink:#f6f9fc;--ink-fg:#1b2a5a;--ink-dim:#475785;--ink-line:#b3c7de;--ink-panel:#d6e5f2;--ink-acc:var(--berry)}
-/* .day is the first screen: light in Mix and Light, dark in Dark */
+/* The hour sets the colours. time.js works them out for the exact minute and gives every section its own:
+   --from and --to (its background runs from one to the other), --fg, --dim, --line, --panel, --acc.
+   --top is the sky at the very top, also the menu bar. --floor is the ground under Takshashila. --pop is the coloured word.
+   The values above are only for a browser with scripts switched off: midday */
+/* .day is the first screen: white on the sky, at every hour */
+.day{--ink:var(--top);--ink-fg:#fff;--ink-dim:#f1f6fb;--ink-line:rgb(255 255 255/.26);--ink-panel:rgb(255 255 255/.1);--ink-acc:var(--pop)}
 .ink,.day{--bg:var(--ink);--fg:var(--ink-fg);--dim:var(--ink-dim);--line:var(--ink-line);--panel:var(--ink-panel);--acc:var(--ink-acc)}
 .paper{--bg:var(--paper);--fg:var(--paper-fg);--dim:var(--paper-dim);--line:var(--paper-line);--panel:var(--paper-panel);--acc:var(--paper-acc)}
 .sun{--bg:var(--twilight);--fg:#fff;--dim:#fff;--line:var(--ice);--acc:var(--mist)}
 .ink,.day,.paper,.sun{background:var(--bg);color:var(--dim)}
+.site :is(main>section,.footer):not(.hero){background:linear-gradient(in oklab,var(--from,var(--bg)) var(--hold,0%),var(--to,var(--bg)))}
 
 *{box-sizing:border-box}
-[data-theme=mix]{background:#f6f9fc}
-html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%;background:var(--ink)}
+html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%;background:var(--top)}
 body{margin:0;font:400 1.125rem/1.6 Jakarta,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,figure,blockquote{margin:0;padding:0}
 ul{list-style:none}
@@ -37,15 +46,17 @@ h3{font-size:1.375rem;line-height:1.2;letter-spacing:-.02em}
 .skip:focus{transform:none}
 
 /* Where dark meets light, one breaks up into the other: the same dots as the title */
-.hero,.pass-wrap,.campus,#speakers{--d:clamp(160px,22vw,320px);position:relative;isolation:isolate;padding-bottom:calc(var(--s6) + var(--d))}
+.hero,.pass-wrap,.campus,#speakers{--d:calc(clamp(160px,22vw,320px)*var(--k,1));position:relative;isolation:isolate;padding-bottom:calc(var(--s6) + var(--d))}
 .hero::after,.pass-wrap::after,.campus::after,#speakers::after{content:"";position:absolute;inset:auto 0 -1px;z-index:-1;height:var(--d);background:var(--next);-webkit-mask:url(/assets/img/dissolve.svg) 50% 100%/auto 100% repeat-x;mask:url(/assets/img/dissolve.svg) 50% 100%/auto 100% repeat-x}
 .hero,.campus{--next:var(--paper)}
 .pass-wrap{--next:var(--ink)}
-#speakers{--next:var(--twilight);--d:clamp(240px,34vw,520px)}
+#speakers{--next:var(--twilight);--d:calc(clamp(240px,34vw,520px)*var(--k,1))}
+/* Overlap by two pixels, so no hairline shows where two sections meet */
+.site :is(main>section+section,.footer){position:relative;margin-top:-2px}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;height:56px;padding-inline:28px;background:var(--berry);color:#fff;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .15s,color .15s}
 .btn-s{height:44px;padding-inline:20px;font-size:1rem}
-.btn-light{background:#fff;color:var(--navy)}
+.btn-light{background:var(--btn,#fff);color:var(--btn-fg,var(--navy))}
 .btn-line{background:none;color:var(--fg);box-shadow:inset 0 0 0 2px var(--line)}
 
 /* 1 Header */
@@ -62,26 +73,16 @@ html:not(.at-top) .brand-nst,.at-top .brand-taksh{opacity:0}
 .brand-taksh,.mark{filter:brightness(0)}
 .brand-nst{filter:invert(1)}
 .on-ink{display:none}
-html:not([data-theme=light]) .ink .brand-taksh,[data-theme=dark] .day :is(.brand-taksh,.mark){filter:brightness(0) invert(1)}
-html:not([data-theme=light]) .ink .brand-nst,[data-theme=dark] .day .brand-nst{filter:none}
-html:not([data-theme=light]) .ink .on-ink,[data-theme=dark] .day .on-ink{display:block}
-html:not([data-theme=light]) .ink .on-paper,[data-theme=dark] .day .on-paper{display:none}
+.header.ink .brand-taksh,.day :is(.brand-taksh,.mark){filter:brightness(0) invert(1)}
+.header.ink .brand-nst,.day .brand-nst{filter:none}
+.header.ink .on-ink,.day .on-ink{display:block}
+.header.ink .on-paper,.day .on-paper{display:none}
 #nav{display:flex;gap:var(--s4)}
 #nav a,.foot a{display:inline-block;padding-block:10px;color:var(--fg);font-size:1rem;font-weight:600;text-decoration:underline transparent 2px;text-underline-offset:6px;transition:text-decoration-color .15s}
 .menu{display:none}
-/* Colour changer: each dot shows the look it switches to */
-.look{display:flex}
-.look button{display:flex;align-items:center;justify-content:center;width:34px;height:44px;padding:0;border:0;background:none;color:var(--fg)}
-.look i{width:18px;height:18px;border:1.5px solid var(--fg);border-radius:50%;background:#0a1230}
-.look [data-look=mix] i{background:linear-gradient(90deg,#0a1230 50%,#fff 50%)}
-.look [data-look=light] i{background:#fff}
-.look [aria-pressed=true] i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4.5px var(--fg)}
-#nav .look{display:none}
-.header-end .look span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* 2 Hero */
-.hero{overflow:hidden;padding-bottom:var(--s5);background:linear-gradient(var(--bg),var(--sky,#1f3069) clamp(560px,46vw,1000px),var(--bg) clamp(700px,60vw,1300px))}
-:is([data-theme=light],[data-theme=mix]) .hero{--sky:#9dc2e4}
+.hero{overflow:hidden;padding-bottom:var(--s5);background:linear-gradient(var(--next) 0 0) bottom/100% 3px no-repeat,linear-gradient(var(--top) 480px,var(--floor) 0)}
 .hero-stack{display:flex;flex-direction:column;align-items:center;padding-top:clamp(20px,4.6vh,56px)}
 .mark{width:clamp(220px,21vw,320px)}
 .lead{margin-top:18px;color:var(--dim);text-align:center}
@@ -99,11 +100,17 @@ html:not([data-theme=light]) .ink .on-paper,[data-theme=dark] .day .on-paper{dis
 .timer[hidden],.film-row[hidden]{display:none}
 .timer span{font-size:1rem;line-height:1.4}
 .timer b{display:block;min-width:2ch;font-size:clamp(2rem,3.2vw,2.875rem);line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-/* Takshashila, behind it all: the spire rises between the date and the timer */
-.scene{position:relative;z-index:-1;width:max(100vw,1080px);aspect-ratio:12/5;margin-top:calc(-1*clamp(110px,13.6vw,200px));background:url(/assets/img/takshashila-night.svg) 50% 100%/100% 100% no-repeat;pointer-events:none}
-.scene::after{content:"";position:absolute;inset:auto 0 -1px;height:22%;background:linear-gradient(transparent,var(--bg))}
-:is([data-theme=light],[data-theme=mix]) .hero .scene::after{content:none}
-:is([data-theme=light],[data-theme=mix]) .scene{background-image:url(/assets/img/takshashila-dawn.svg)}
+/* Takshashila, behind it all: our own 3D model, lit by sky.js for the present minute. The box starts at the top of the spire,
+   right under the date and timer; the picture hangs from its foot, so its sky reaches up behind everything above */
+.scene{--w:max(100vw,1080px);position:relative;z-index:-2;flex:none;width:100vw;height:calc(var(--w)*.306);margin-top:calc(var(--w)*.012);pointer-events:none}
+.scene::before,.scene canvas{content:"";position:absolute;bottom:0;left:calc((100vw - var(--w))*.8);width:var(--w);aspect-ratio:16/13}
+.scene::before{background:50% 100%/100% auto no-repeat}
+/* Until the picture is ready: the same sky, without the clouds and buildings */
+.hero .scene::before{background-image:var(--still,linear-gradient(var(--top) 12%,var(--low) 78%))}
+html:not(.js) .hero .scene::before{background-image:linear-gradient(var(--top) 12%,transparent 42%),url(/assets/taxila/still-noon-wide.webp)}
+.scene canvas{opacity:0;transition:opacity .6s}
+.scene canvas.on{opacity:1}
+.hero .scene::after{content:"";position:absolute;inset:auto 0 -1px;height:calc(var(--w)*.08);background:linear-gradient(transparent,var(--floor))}
 .film{position:relative;width:min(100%,1120px);margin-top:clamp(8px,2vw,32px);aspect-ratio:16/9;background:#000;cursor:pointer}
 .film video{display:block;width:100%;height:100%;object-fit:cover}
 .film-row{position:absolute;left:0;bottom:0;display:flex;cursor:default}
@@ -144,13 +151,12 @@ mark{display:inline-block;padding:0 .14em .08em;line-height:1;margin-inline:-.04
 /* 4 Logos: straight on the page when it is light, on white when it is dark */
 .partners{padding-top:0}
 .pass-wrap+.section,#speakers{padding-top:var(--s6)}
-.belt{--show:5;--gap:0px;margin-top:var(--s5);overflow-x:auto}
+.belt{--show:5;--gap:0px;background:var(--belt,transparent);margin-top:var(--s5);overflow-x:auto}
 .belt.moving{overflow:hidden}
 .logos{display:flex}
 .logos li{flex:0 0 calc(100%/var(--show));display:grid;place-items:center;height:150px;padding:var(--s2)}
 .logos img{width:auto;max-height:96px}
 .logos .wide{max-height:58px}
-[data-theme=dark] .belt{background:#fff}
 
 /* Register ticket: a torn edge between its two halves */
 .pass{--notch:20px;display:grid;grid-template-columns:1fr minmax(260px,31%)}
@@ -167,16 +173,19 @@ mark{display:inline-block;padding:0 .14em .08em;line-height:1;margin-inline:-.04
 .pass-stub p{position:relative;font-weight:600;line-height:1.4}
 .pass-stub b{display:block;margin:0 0 16px -.05em;font-size:clamp(6rem,11vw,10rem);line-height:.8;letter-spacing:-.07em}
 
-/* 5 Cards: square corners, no border, the title strip in the page's own colour */
+/* 5 Cards: square corners, no border, the title right under the picture */
 .cards,.people{--step:clamp(32px,5vw,72px);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s5) 20px;margin-top:var(--s6)}
 .cards>:nth-child(4n+1),.cards>:nth-child(4n){margin-top:var(--step)}
 .people>:nth-child(odd){margin-top:var(--step)}
-.card-top{position:relative;aspect-ratio:18/27;overflow:hidden;container-type:inline-size}
-.card-top>img{width:100%;height:100%;object-fit:cover;object-position:top}
+.card-top{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;aspect-ratio:18/27;overflow:hidden;container-type:inline-size}
+.card-top::before{content:"";grid-area:1/1;background:#50678f}
+.card-top>.poster{grid-area:1/1;width:100%}
+.card-top>img{grid-area:1/1;width:100%;height:100%;object-fit:cover;object-position:top}
 /* Photos take the page\2019s blue; real colour on hover */
-.card-top,.gallery figure{isolation:isolate;background:#50678f}
+.card-top,.gallery figure{isolation:isolate}
+.gallery figure{background:#50678f}
 .card-top>img,.gallery img{filter:contrast(1.08) brightness(1.06);mix-blend-mode:luminosity}
-.card-title{position:absolute;inset:auto 0 0;padding:18px 0 12px;background:var(--bg)}
+.card-title{grid-area:2/1;padding:18px 0 12px}
 .card h3{font-size:clamp(1.375rem,8.6cqi,1.875rem);line-height:1.05;letter-spacing:-.035em}
 .card h3 em{display:block;margin:0 0 .06em -.03em;color:var(--acc);font:italic 400 clamp(3.5rem,25cqi,6rem)/.84 var(--serif);letter-spacing:-.04em}
 .card-body{padding-top:4px;font-size:1.0625rem}
@@ -192,8 +201,6 @@ mark{display:inline-block;padding:0 .14em .08em;line-height:1;margin-inline:-.04
 /* Karobaar, the lead event */
 .feature{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,6vw,96px);align-items:center;margin-top:var(--s6)}
 .feature .card-top{aspect-ratio:auto}
-.feature .card-top>img{aspect-ratio:12/13}
-.feature .card-title{position:static}
 .feature h3{font-size:clamp(1.375rem,6cqi,2rem);line-height:1.05;letter-spacing:-.035em}
 .feature h3 em{display:block;margin:0 0 .06em -.03em;color:var(--acc);font:italic 400 calc(clamp(4rem,27cqi,9rem)*var(--fit,1))/.84 var(--serif);letter-spacing:-.04em}
 .tag{margin-bottom:var(--s2);color:var(--fg);font-size:clamp(1.75rem,3vw,2.75rem);font-weight:700;line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
@@ -216,7 +223,7 @@ mark{display:inline-block;padding:0 .14em .08em;line-height:1;margin-inline:-.04
 .portrait img{width:100%;height:100%;object-fit:cover}
 .people>:nth-child(1) .portrait{background:var(--berry)}
 .people>:nth-child(2) .portrait,.people>:nth-child(4) .portrait{background:var(--twilight)}
-.people>:nth-child(3) .portrait{background:var(--ice)}
+.people>:nth-child(3) .portrait{background:var(--third,var(--ice))}
 .people>:nth-child(3) .portrait img{filter:brightness(0) invert(.17) sepia(1) saturate(7) hue-rotate(195deg)}
 
 /* FAQ */
@@ -230,56 +237,18 @@ mark{display:inline-block;padding:0 .14em .08em;line-height:1;margin-inline:-.04
 :is(.faq,.qa) details p{max-width:60ch;padding-bottom:24px}
 
 /* 8 Call to action and footer */
-.cta{position:relative;isolation:isolate;overflow:hidden;padding-top:clamp(24px,5vw,72px);background:linear-gradient(var(--twilight),#34509a 46%,#7da8d4 68%,#d6e5f2 86%);text-align:center}
-.cta .scene{left:50%;margin-top:8px;transform:translateX(-50%);background-image:url(/assets/img/takshashila-dawn.svg)}
-.cta .scene::after{content:none}
+.cta{position:relative;isolation:isolate;overflow:hidden;padding-top:clamp(24px,5vw,72px);text-align:center}
+/* Tomorrow is always a dawn */
+.cta .scene{left:50%;margin-top:var(--s5);transform:translateX(-50%)}
+.cta .scene::before{background-image:url(/assets/taxila/tomorrow-1x.webp);background-image:image-set(url(/assets/taxila/tomorrow-1x.avif) 1x type("image/avif"),url(/assets/taxila/tomorrow-2x.avif) 2x type("image/avif"),url(/assets/taxila/tomorrow-1x.webp) 1x type("image/webp"));-webkit-mask:linear-gradient(transparent var(--fade-a,6%),#000 var(--fade-b,42%));mask:linear-gradient(transparent var(--fade-a,6%),#000 var(--fade-b,42%))}
 .cta h2{font-size:clamp(4rem,14vw,14.5rem);line-height:.86;letter-spacing:-.06em}
-.cta h2 em{display:block;color:var(--mist);white-space:nowrap}
+.cta h2 em{display:block;color:var(--acc);white-space:nowrap}
 .cta p{margin-block:clamp(40px,5vw,72px) var(--s4);font-size:1.25rem;font-weight:500}
 .footer{padding-block:var(--s6) var(--s4)}
 .hosts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s4) var(--s6)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1) var(--s4);margin-top:var(--s6);font-size:1rem}
 .foot a:not(:last-child){margin-right:20px}
 main:focus{outline:none}
-
-/* ---------- Dark: one even run from dark blue at the top to lighter blue,
-   which it only reaches at the very end of the footer. Each section starts on the colour the one above it
-   ended on. White text turns to navy below the campus photos. ---------- */
-[data-theme=dark]{--night:#0a1230;scroll-padding-top:72px}
-[data-theme=dark] :is(main>section,.footer){--hold:0%;--bg:color-mix(in oklab,var(--from),var(--to));background:linear-gradient(in oklab,var(--from) var(--hold),var(--to))}
-/* Overlap by a pixel, so no hairline shows where two sections meet */
-[data-theme=dark] :is(main>section+section,.footer){margin-top:-1px}
-[data-theme=dark] :is(.hero,#manifesto,#partners,#past-speakers,.pass-wrap,#events,#agenda,.campus){--fg:#fff;--dim:#c3d5ea;--line:rgb(255 255 255/.26);--panel:rgb(255 255 255/.07);--acc:var(--ice)}
-[data-theme=dark] :is(#past-speakers,.pass-wrap){--dim:#d6e5f2}
-[data-theme=dark] #events{--dim:#eef4fa;--acc:#d6e5f2}
-[data-theme=dark] :is(#agenda,.campus){--dim:#fff;--acc:#d6e5f2}
-[data-theme=dark] :is(#speakers,.cta,#faq,.footer){--fg:var(--night);--dim:#16224f;--line:rgb(10 18 48/.3);--panel:rgb(10 18 48/.07);--acc:var(--berry-deep)}
-[data-theme=dark] .hero{--from:#0a1230;--to:#172554}
-[data-theme=dark] #manifesto{--from:#172554;--to:#20316b}
-[data-theme=dark] #partners{--from:#20316b;--to:#233876}
-[data-theme=dark] #past-speakers{--from:#233876;--to:#2c4890}
-[data-theme=dark] .pass-wrap{--from:#2c4890;--to:#30509b}
-[data-theme=dark] #events{--from:#30509b;--to:#3c61ad}
-[data-theme=dark] #agenda{--from:#3c61ad;--to:#486fb9}
-[data-theme=dark] .campus{--from:#486fb9;--to:#668dca;--hold:25%}
-[data-theme=dark] #speakers{--from:#668dca;--to:#779ed2}
-[data-theme=dark] .cta{--from:#779ed2;--to:#8cb2dc}
-[data-theme=dark] #faq{--from:#8cb2dc;--to:#98bde2}
-[data-theme=dark] .footer{--from:#98bde2;--to:#9dc2e4}
-[data-theme=dark] :is(.hero,.pass-wrap,.campus,#speakers){--d:0px}
-[data-theme=dark] :is(.hero,.pass-wrap,.campus,#speakers)::after{content:none}
-[data-theme=dark] .header{transition:none}
-[data-theme=dark] .header.paper{--fg:var(--night)}
-[data-theme=dark] .hero .scene{-webkit-mask:linear-gradient(#000 76%,transparent);mask:linear-gradient(#000 76%,transparent)}
-[data-theme=dark] .hero .scene::after{content:none}
-[data-theme=dark] .card-top{display:grid;grid-template-rows:minmax(0,1fr) auto;background:none}
-[data-theme=dark] .card-top::before{content:"";grid-area:1/1;background:#50678f}
-[data-theme=dark] .card-top>:is(img,.poster){grid-area:1/1}
-[data-theme=dark] .card-top>.poster{width:100%}
-[data-theme=dark] .card-title{grid-area:2/1;position:static;background:none}
-[data-theme=dark] .people>:nth-child(3) .portrait{background:#f6f9fc}
-[data-theme=dark] .cta h2 em{color:var(--berry-deep)}
-[data-theme=dark] .cta .btn-light{background:var(--berry);color:#fff}
 
 /* ---------- Add to calendar: a small ticket that opens a choice of calendars ---------- */
 .cal{position:relative;display:inline-block;width:min(100%,330px);color:var(--navy);text-align:left}
@@ -298,22 +267,18 @@ main:focus{outline:none}
 
 /* ---------- Inner pages: events, register, sponsors ---------- */
 /* First screen: the home page's sky, title and Takshashila, breaking up into the next section */
-:root{--dusk:var(--ink)}
-.intro{--d:clamp(56px,7vw,110px);padding-bottom:0;background:linear-gradient(var(--bg),var(--sky,#1f3069) 80%)}
-.on-dusk{--next:var(--dusk)}
-/* Hides the hairline of the drawing that shows where the two sections meet */
-html:not([data-theme=dark]) .intro{border-bottom:2px solid var(--next)}
+.intro{--d:clamp(56px,7vw,110px);padding-bottom:0}
 .intro .dither{max-width:100%;text-align:center}
-.intro h1{font-size:clamp(3.5rem,9.4vw,10.5rem)}
-.intro .event-name{font-size:clamp(1.75rem,3.4vw,3rem);font-weight:700;line-height:1.05;letter-spacing:-.045em;white-space:normal}
-.intro .event-name em{display:block;margin:0;font-size:calc(clamp(6rem,min(17vw,23svh),17rem)*var(--fit,1));line-height:.86;overflow-wrap:anywhere}
-.intro .facts{min-height:clamp(150px,17vw,250px)}
-/* The drawing is cut at the base, so the next section shows on the first screen and the page does not look finished */
-.intro .scene{aspect-ratio:auto;height:min(41.67vw,48svh);margin-top:calc(-1*clamp(150px,17vw,250px));background-size:100% auto;background-position:50% 0}
+/* The spire starts right under the text, as on the home page. The picture is cut at the base, so the next section shows
+   on the first screen and the page does not look finished */
+.intro .scene{height:min(calc(var(--w)*.306),42svh)}
+.intro .scene::before,.intro .scene canvas{bottom:auto;top:calc(var(--w)*-.5065)}
+.intro .scene::after{content:none}
+.intro .facts{column-gap:clamp(32px,8vw,120px)}
 .intro .facts>:first-child{max-width:36ch}
 .intro .facts>:last-child{justify-self:end;max-width:30ch;margin:0;text-align:right}
-.intro:has(.numbers) .scene{height:min(41.67vw,42svh);margin-top:calc(-1*clamp(110px,14.5vw,250px))}
-.intro .facts>.numbers{max-width:36ch}
+.intro:has(.numbers) .scene{height:min(calc(var(--w)*.306),26svh)}
+.intro .facts>.numbers{max-width:none}
 .intro .facts .tag{margin:0}
 .intro .numbers{flex-direction:column;align-items:flex-end}
 .intro .numbers dd{line-height:1.3}
@@ -332,7 +297,7 @@ html:not([data-theme=dark]) .intro{border-bottom:2px solid var(--next)}
 
 /* One event */
 .page>.event-body{padding-top:0}
-.tabs{position:sticky;top:72px;z-index:5;background:var(--bg)}
+.tabs{position:sticky;top:72px;z-index:5;background:var(--here,var(--bg))}
 .tabs ul{position:relative;display:flex;gap:var(--s4);overflow-x:auto;padding-inline:max(var(--side),(100% - 1360px)/2);scrollbar-width:none}
 .tabs a{display:block;padding:14px 0;border-bottom:3px solid transparent;color:var(--fg);font-size:1rem;font-weight:600;text-decoration:none;white-space:nowrap}
 .tabs a[aria-current]{border-color:var(--acc)}
@@ -384,12 +349,9 @@ html:not([data-theme=dark]) .intro{border-bottom:2px solid var(--next)}
 .backer-logo{position:relative;display:block;height:140px;margin-bottom:var(--s2);background:#fff}
 .backer-logo img{object-fit:contain;padding:var(--s2)}
 
-/* Dark: inner pages stay dark blue, and break up into the light footer as the title's dots */
-[data-theme=dark] .page>section{--from:#172554;--to:#20316b;--fg:#fff;--dim:#d6e5f2;--line:rgb(255 255 255/.26);--panel:rgb(255 255 255/.07);--acc:var(--ice)}
-[data-theme=dark] .page>.intro{--from:#0a1230;--to:#172554}
-[data-theme=dark] .page>section~section:not(:last-of-type){--to:#172554}
-[data-theme=dark] .page>section:last-of-type{--d:clamp(120px,16vw,240px);position:relative;isolation:isolate;padding-bottom:calc(var(--s6) + var(--d))}
-[data-theme=dark] .page>section:last-of-type::after{content:"";position:absolute;inset:auto 0 -1px;z-index:-1;height:var(--d);background:#98bde2;-webkit-mask:url(/assets/img/dissolve.svg) 50% 100%/auto 100% repeat-x;mask:url(/assets/img/dissolve.svg) 50% 100%/auto 100% repeat-x}
+/* At night the inner pages are dark blue, and the last section breaks up into the light footer as the title's dots */
+.page>.section:last-of-type{--d:calc(clamp(120px,16vw,240px)*(1 - var(--k,1)));isolation:isolate;padding-bottom:calc(var(--s7)*var(--k,1) + var(--s6)*(1 - var(--k,1)) + var(--d))}
+.page>.section:last-of-type::after{content:"";position:absolute;inset:auto 0 -1px;z-index:-1;height:var(--d);background:var(--next);-webkit-mask:url(/assets/img/dissolve.svg) 50% 100%/auto 100% repeat-x;mask:url(/assets/img/dissolve.svg) 50% 100%/auto 100% repeat-x}
 
 @media (hover:hover){
   .btn:hover{background:var(--berry-deep)}
@@ -437,8 +399,11 @@ html:not([data-theme=dark]) .intro{border-bottom:2px solid var(--next)}
   .facts{grid-template-columns:1fr;gap:var(--s3)}
   .go{flex-direction:column;align-items:stretch}
   .count{align-items:stretch}
-  .hero .scene{align-self:center;margin-top:-4px}
-  .hero{background:linear-gradient(var(--bg),var(--sky,#1f3069) 880px,var(--bg) 1080px)}
+  .scene{--w:100vw;height:calc(var(--w)*.87)}
+  .hero .scene{align-self:center;margin-top:44px}
+  .scene::before,.scene canvas{left:0;aspect-ratio:6/13}
+  html:not(.js) .hero .scene::before{background-image:linear-gradient(var(--top) 12%,transparent 42%),url(/assets/taxila/still-noon-tall.webp)}
+  .cta .scene::before{background-image:url(/assets/taxila/tomorrow-phone.webp);background-image:image-set(url(/assets/taxila/tomorrow-phone.avif) type("image/avif"),url(/assets/taxila/tomorrow-phone.webp) type("image/webp"))}
   .timer{justify-content:space-between}
   .timer b{font-size:2.5rem}
   .film{width:calc(100% + 2*var(--side));margin-inline:calc(-1*var(--side))}
@@ -449,15 +414,13 @@ html:not([data-theme=dark]) .intro{border-bottom:2px solid var(--next)}
   .halves{grid-template-columns:1fr}
   .channels a{grid-template-columns:1fr}
   .channels b{font-size:1.5rem;overflow-wrap:anywhere}
-  .intro h1{font-size:min(14.4vw,7rem)}
   .intro .dither{text-align:left}
-  .intro .event-name em{font-size:calc(min(22vw,13rem)*var(--fit,1))}
-  .intro .facts{min-height:0}
   .intro .facts>:last-child{justify-self:start;text-align:left}
   .intro .numbers{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;width:100%}
   .intro .numbers>:nth-child(2){grid-column:span 2}
-  .intro .scene,.intro:has(.numbers) .scene{height:min(450px,30svh);margin-top:var(--s3)}
-  .intro:has(.numbers) .scene{height:20svh;margin-top:var(--s2)}
+  .intro .scene{height:min(calc(var(--w)*.87),32svh)}
+  .intro:has(.numbers) .scene{height:min(calc(var(--w)*.87),24svh)}
+  .intro .scene::before,.intro .scene canvas{top:calc(var(--w)*-1.2967)}
   .tabs ul{gap:20px}
   .when{padding-bottom:var(--s6)}
   .stages{grid-template-columns:1fr}
@@ -478,11 +441,6 @@ html:not([data-theme=dark]) .intro{border-bottom:2px solid var(--next)}
   .people{gap:var(--s4) 12px}
     .hosts{justify-content:flex-start;gap:var(--s4)}
   .foot p:last-child{display:flex;flex-wrap:wrap;column-gap:var(--s3)}
-}
-@media (max-width:560px){
-  .header-end .look{display:none}
-  #nav .look{display:flex;gap:var(--s3);margin-top:var(--s2)}
-  #nav .look button{width:auto;gap:12px;font-size:1.125rem;font-weight:600}
 }
 @media (max-width:480px){
   .belt{--show:2}
@@ -505,3 +463,61 @@ html:not([data-theme=dark]) .intro{border-bottom:2px solid var(--next)}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* ---------- Titles and small headings in the pixel letters; the one big coloured word in the lined letters.
+   Everything you read as text stays in Jakarta ---------- */
+:root{--title:"Taksh Pixel",Jakarta,sans-serif;--lines:"Taksh Lines",Jakarta,sans-serif}
+:where(.site) :is(h1,h2,h3),:where(.site) :is(.statement,.tag,.timer b,.pass-stub b,.stage-date),:is(.faq,.qa) summary,.numbers :is(dt,dd){font-family:var(--title);letter-spacing:0}
+:where(.site) :is(h1,h2,h3),:where(.site) :is(.tag,.timer b,.pass-stub b,.hero h1),:is(.faq,.qa) summary,.numbers :is(dt,dd){font-weight:700}
+:where(.site) h2{font-size:clamp(2.5rem,6.2vw,5.625rem);line-height:1}
+.statement{font-weight:400;font-size:clamp(1.625rem,3.4vw,3.125rem);line-height:1.2;max-width:19em}
+.statement b,mark{font-weight:700}
+mark{padding:.06em .18em .1em}
+#manifesto h2{font-size:clamp(3rem,8.6vw,7.875rem)}
+:where(.site) .pass h2{font-size:clamp(2.25rem,5vw,4.5rem)}
+.numbers dt{font-size:1.25rem;line-height:1.3}
+.numbers dd{font-size:1.75rem;line-height:1.2}
+.roll b,.card h3 em,.stage-date em,.cal-date b{font-family:var(--title);font-style:normal;font-weight:700;letter-spacing:0}
+.roll b{font-size:clamp(1.375rem,2.1vw,1.875rem);line-height:1.1}
+.card h3{font-size:clamp(1.25rem,7cqi,1.625rem);line-height:1.1}
+.card h3 em{font-size:clamp(3rem,19cqi,4.75rem);line-height:.95;margin-left:-.05em}
+:where(.site) h2 em,.hero h1 em,.cta h2 em,.feature h3 em,.pass-event em{font-family:var(--lines);font-style:normal;font-weight:400;letter-spacing:0;font-size:1em;line-height:.9}
+.hero h1{font-size:clamp(4rem,10vw,9.5rem);letter-spacing:0}
+.cta h2{font-size:clamp(3.5rem,12.4vw,12rem);letter-spacing:0}
+.cta h2 em{margin-top:.07em}
+.feature h3{letter-spacing:0;line-height:1.1}
+.feature h3 em{font-size:calc(clamp(3.5rem,20.5cqi,7rem)*var(--fit-wide,1));line-height:1;overflow-wrap:anywhere}
+/* Inner pages */
+.intro h1{font-size:clamp(3.25rem,7.9vw,7.75rem)}
+.intro .event-name{font-size:clamp(1.5rem,3vw,2.625rem);line-height:1.1;letter-spacing:0;white-space:normal}
+.intro .event-name em{display:block;margin:0 0 .04em;font-size:calc(clamp(5rem,min(15vw,21svh),14rem)*var(--fit-wide,1));line-height:.95;overflow-wrap:anywhere}
+.pass .pass-event{font-size:clamp(1.5rem,2.4vw,2.125rem);line-height:1.1}
+.pass-event em{font-size:calc(clamp(3.75rem,8.6vw,7.75rem)*var(--fit-wide,1));line-height:.95}
+.halves h3{font-size:clamp(1.875rem,4.1vw,3.75rem);line-height:1;letter-spacing:0}
+.part h2{font-size:clamp(2.25rem,3.9vw,3.5rem)}
+.part div+div>h3{letter-spacing:0}
+.stage-date b{margin-left:0;letter-spacing:-.02em}
+.stage-date em{font-size:.5em}
+.cal-date b{font-size:2.25rem}
+.site .poster{container-type:inline-size}
+.site .poster-name{font:700 clamp(1.25rem,10cqi,2.5rem)/1.05 var(--title)}
+@media (min-width:701px) and (max-width:960px){
+  .facts{column-gap:12vw}
+  .timer{gap:12px}
+}
+@media (max-width:700px){
+  .hero h1{font-size:min(18vw,8rem);line-height:1}
+  .hero h1 em{margin:.04em 0 0;font-size:1.06em;line-height:1}
+  .intro h1{font-size:min(12.4vw,6rem)}
+  .intro .event-name{font-size:min(7vw,2.25rem)}
+  .intro .event-name em{margin:0 0 .04em;font-size:calc(min(17vw,7.5rem)*var(--fit-wide,1));line-height:.95}
+  .pass-event em{font-size:calc(min(14vw,6rem)*var(--fit-wide,1))}
+  .intro .numbers dd{font-size:1.5rem}
+}
+
+/* ---------- The admin panel keeps its own light look (app/admin/admin.css), whatever the hour ---------- */
+html:has(.admin){background:#f6f9fc}
+.admin{--ink:#f6f9fc;--ink-fg:#1b2a5a;--ink-dim:#475785;--ink-line:#b3c7de;--ink-panel:#d6e5f2;--ink-acc:var(--berry)}
+.admin .brand-taksh{filter:brightness(0)}
+.admin .scene{z-index:-1;width:max(100vw,1080px);height:auto;aspect-ratio:12/5;background:url(/assets/img/takshashila-dawn.svg) 50% 100%/100% 100% no-repeat}
+.admin .scene::before{content:none}
