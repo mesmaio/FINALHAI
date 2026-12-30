@@ -224,25 +224,11 @@
   }
 }
 
-/* Each item carries horizontal padding (instead of flex gap) so -50% loops pixel-seamlessly */
+/* Uniform circular diameter across all speakers, aligned on the same baseline */
 .item {
   flex: 0 0 auto;
   padding-inline: var(--gap-x);
-  transform: translateY(var(--offset-y, 0px));
-}
-
-/* Varied circular diameters for organic editorial rhythm */
-.sizeXl {
-  --d: clamp(230px, 22vw, 326px);
-}
-.sizeLg {
-  --d: clamp(210px, 19.6vw, 294px);
-}
-.sizeMd {
-  --d: clamp(188px, 17vw, 256px);
-}
-.sizeSm {
-  --d: clamp(170px, 15.2vw, 228px);
+  --d: clamp(205px, 19vw, 280px);
 }
 
 .portraitBtn {
@@ -673,17 +659,8 @@
     padding-bottom: 0;
   }
 
-  .sizeXl {
-    --d: clamp(200px, 26vw, 260px);
-  }
-  .sizeLg {
-    --d: clamp(185px, 23vw, 238px);
-  }
-  .sizeMd {
-    --d: clamp(168px, 21vw, 216px);
-  }
-  .sizeSm {
-    --d: clamp(154px, 19vw, 196px);
+  .item {
+    --d: clamp(180px, 22.5vw, 230px);
   }
 }
 
@@ -728,20 +705,7 @@
 
   .item {
     padding-inline: 10px;
-    transform: translateY(calc(var(--offset-y, 0px) * 0.45));
-  }
-
-  .sizeXl {
-    --d: 176px;
-  }
-  .sizeLg {
-    --d: 162px;
-  }
-  .sizeMd {
-    --d: 148px;
-  }
-  .sizeSm {
-    --d: 138px;
+    --d: 160px;
   }
 
   .motionBtn {

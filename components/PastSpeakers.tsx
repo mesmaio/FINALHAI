@@ -5,39 +5,6 @@ import Image from "next/image";
 import { PAST_SPEAKERS, type Speaker } from "@/lib/speakers-data";
 import styles from "./PastSpeakers.module.css";
 
-type SizeVariant = "xl" | "lg" | "md" | "sm";
-
-interface SlotStyle {
-  size: SizeVariant;
-  offsetY: number;
-}
-
-const SIZE_CLASS: Record<SizeVariant, string> = {
-  xl: styles.sizeXl,
-  lg: styles.sizeLg,
-  md: styles.sizeMd,
-  sm: styles.sizeSm,
-};
-
-/** Varied sizing and vertical offset per slot for an organic editorial constellation. */
-const ROW_PATTERNS: SlotStyle[][] = [
-  [
-    { size: "xl", offsetY: -18 },
-    { size: "md", offsetY: 20 },
-    { size: "lg", offsetY: -10 },
-    { size: "sm", offsetY: 24 },
-    { size: "lg", offsetY: -16 },
-    { size: "md", offsetY: 14 },
-  ],
-  [
-    { size: "md", offsetY: 16 },
-    { size: "lg", offsetY: -16 },
-    { size: "sm", offsetY: 22 },
-    { size: "xl", offsetY: -12 },
-    { size: "md", offsetY: 18 },
-    { size: "lg", offsetY: -14 },
-  ],
-];
 
 /** Splits speakers evenly across horizontal rows (2 rows up to 17 speakers, 3 rows for 18+). */
 function buildRows(speakers: Speaker[]): Speaker[][] {
@@ -207,7 +174,6 @@ export function PastSpeakers() {
       <div className={styles.rows} role="region" aria-label="Past speakers portrait gallery">
         {rows.map((rowSpeakers, rowIndex) => {
           const isLeft = rowIndex % 2 === 0;
-          const pattern = ROW_PATTERNS[rowIndex % ROW_PATTERNS.length];
           const duration = rowIndex === 0 ? "52s" : rowIndex === 1 ? "60s" : "56s";
 
           return (
@@ -223,9 +189,8 @@ export function PastSpeakers() {
                   style={{ "--duration": duration } as CSSProperties}
                 >
                   {[0, 1].map((copyIndex) =>
-                    rowSpeakers.map((speaker, slotIndex) => {
+                    rowSpeakers.map((speaker) => {
                       const isDuplicate = copyIndex === 1;
-                      const slot = pattern[slotIndex % pattern.length];
                       const label = [speaker.name, speaker.role, speaker.org]
                         .filter(Boolean)
                         .join(", ");
@@ -233,10 +198,9 @@ export function PastSpeakers() {
                       return (
                         <li
                           key={`${speaker.id}-${copyIndex}`}
-                          className={`${styles.item} ${SIZE_CLASS[slot.size]} ${
+                          className={`${styles.item} ${
                             isDuplicate ? styles.duplicateItem : ""
                           }`}
-                          style={{ "--offset-y": `${slot.offsetY}px` } as CSSProperties}
                           aria-hidden={isDuplicate || undefined}
                         >
                           <button
