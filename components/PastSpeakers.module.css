@@ -1,0 +1,802 @@
+/* Editorial Past Speakers gallery — deep obsidian #050505 monochrome showcase */
+
+.showcase {
+  --bg-obsidian: #050505;
+  --ink-primary: #f5f5f5;
+  --ink-secondary: #a3a3a8;
+  --ink-muted: #76767c;
+  --ring-idle: rgb(255 255 255 / 0.14);
+  --ring-hover: rgb(255 255 255 / 0.62);
+  --hairline: rgb(255 255 255 / 0.09);
+  --gap-x: clamp(18px, 2.2vw, 34px);
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+  padding-block: clamp(88px, 11vw, 156px) clamp(72px, 9vw, 128px);
+  background: var(--bg-obsidian);
+  color: var(--ink-secondary);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* Soft cinematic ambient glow */
+.showcase::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 42%, rgb(255 255 255 / 0.055), transparent 72%),
+    radial-gradient(ellipse 90% 34% at 50% 100%, rgb(255 255 255 / 0.025), transparent 70%);
+}
+
+/* Subtle film grain texture for editorial depth */
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: radial-gradient(rgb(255 255 255 / 0.7) 0.6px, transparent 0.6px);
+  background-size: 4px 4px;
+}
+
+/* ---------- Header ---------- */
+.header {
+  width: min(1360px, 100% - 2 * var(--side));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  align-items: end;
+  gap: clamp(20px, 3vw, 48px) clamp(32px, 5vw, 72px);
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.showcase[data-visible="true"] .header {
+  opacity: 1;
+  transform: none;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(16px, 2vw, 24px);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: rgb(255 255 255 / 0.28);
+}
+
+.title {
+  margin: 0;
+  color: var(--ink-primary);
+  font-family: Jakarta, system-ui, sans-serif;
+  font-size: clamp(2.65rem, 6.2vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.titleMuted {
+  color: rgb(245 245 245 / 0.56);
+}
+
+.headerSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding-bottom: 0.35em;
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--ink-secondary);
+  font-size: clamp(0.975rem, 1.15vw, 1.075rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.countDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.45);
+}
+
+/* ---------- Gallery Rows ---------- */
+.rows {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.2vw, 30px);
+  margin-top: clamp(52px, 6.5vw, 88px);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1) 0.14s,
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+}
+
+.showcase[data-visible="true"] .rows {
+  opacity: 1;
+  transform: none;
+}
+
+.rowViewport {
+  width: 100%;
+  overflow: hidden;
+  padding-block: clamp(22px, 2.8vw, 38px);
+}
+
+.parallax {
+  will-change: transform;
+  transform: translate3d(var(--parallax-x, 0px), 0, 0);
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  will-change: transform;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.trackLeft {
+  animation-name: marqueeLeft;
+  animation-duration: var(--duration, 54s);
+}
+
+.trackRight {
+  animation-name: marqueeRight;
+  animation-duration: var(--duration, 60s);
+}
+
+/* Pause row smoothly on hover, focus, or explicit user pause toggle */
+.rowViewport:hover .track,
+.rowViewport:focus-within .track,
+.showcase[data-paused="true"] .track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeLeft {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Each item carries horizontal padding (instead of flex gap) so -50% loops pixel-seamlessly */
+.item {
+  flex: 0 0 auto;
+  padding-inline: var(--gap-x);
+  transform: translateY(var(--offset-y, 0px));
+}
+
+/* Varied circular diameters for organic editorial rhythm */
+.sizeXl {
+  --d: clamp(230px, 22vw, 326px);
+}
+.sizeLg {
+  --d: clamp(210px, 19.6vw, 294px);
+}
+.sizeMd {
+  --d: clamp(188px, 17vw, 256px);
+}
+.sizeSm {
+  --d: clamp(170px, 15.2vw, 228px);
+}
+
+.portraitBtn {
+  position: relative;
+  display: block;
+  width: var(--d);
+  height: var(--d);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #141416;
+  cursor: pointer;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    0 0 0 1px var(--ring-idle),
+    0 24px 60px rgb(0 0 0 / 0.55);
+  transition:
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portraitBtnStudio {
+  background: radial-gradient(circle at 50% 34%, #3c3c40 0%, #1d1d20 68%, #101012 100%);
+}
+
+.portraitBtn:hover,
+.portraitBtn:focus-visible {
+  box-shadow:
+    0 0 0 1.5px var(--ring-hover),
+    0 0 42px rgb(255 255 255 / 0.12),
+    0 30px 72px rgb(0 0 0 / 0.72);
+  transform: translateY(-4px);
+}
+
+.portraitBtn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 6px;
+}
+
+.portraitImg {
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.1) brightness(0.94);
+  transform: scale(var(--base-scale, 1));
+  transform-origin: var(--origin, 50% 50%);
+  transition:
+    filter 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portraitBtn:hover .portraitImg,
+.portraitBtn:focus-visible .portraitImg {
+  filter: grayscale(0%) contrast(1.03) brightness(1.02);
+  transform: scale(calc(var(--base-scale, 1) * 1.075));
+}
+
+/* Soft circular vignette always present for cinematic high contrast */
+.vignette {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 45%,
+    transparent 52%,
+    rgb(5 5 5 / 0.38) 100%
+  );
+  transition: opacity 0.45s ease;
+}
+
+/* Hover caption overlay — hidden by default to preserve minimal editorial aesthetic */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 20% 15% 17%;
+  border-radius: 50%;
+  text-align: center;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgb(5 5 5 / 0.94) 0%,
+    rgb(5 5 5 / 0.72) 42%,
+    rgb(5 5 5 / 0.16) 72%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portraitBtn:hover .overlay,
+.portraitBtn:focus-visible .overlay {
+  opacity: 1;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transform: translateY(12px);
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portraitBtn:hover .caption,
+.portraitBtn:focus-visible .caption {
+  transform: translateY(0);
+}
+
+.speakerName {
+  color: #fff;
+  font-size: clamp(0.9rem, 1.08vw, 1.12rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.speakerRole {
+  color: rgb(245 245 245 / 0.8);
+  font-size: clamp(0.68rem, 0.78vw, 0.79rem);
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.speakerOrg {
+  margin-top: 2px;
+  color: rgb(255 255 255 / 0.92);
+  font-size: clamp(0.62rem, 0.68vw, 0.7rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+/* ---------- Controls Footer ---------- */
+.controls {
+  width: min(1360px, 100% - 2 * var(--side));
+  margin: clamp(36px, 4.5vw, 58px) auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.85s ease 0.25s, transform 0.85s ease 0.25s;
+}
+
+.showcase[data-visible="true"] .controls {
+  opacity: 1;
+  transform: none;
+}
+
+.hint {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
+
+.motionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding-inline: 16px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+  color: rgb(245 245 245 / 0.88);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.motionBtn:hover {
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.34);
+  color: #fff;
+}
+
+.motionBtn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---------- Detail Speaker Dialog ---------- */
+.dialog {
+  width: min(820px, 100% - 32px);
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 2px;
+  background: #0b0b0c;
+  color: #e5e5e7;
+  box-shadow: 0 40px 120px rgb(0 0 0 / 0.88);
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.84);
+  backdrop-filter: blur(10px);
+}
+
+.dialog[open] {
+  animation: dialogIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dialogInner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(220px, 310px) 1fr;
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+  padding: clamp(28px, 4.5vw, 52px);
+  background:
+    radial-gradient(ellipse 80% 80% at 22% 50%, rgb(255 255 255 / 0.06), transparent 65%),
+    #0b0b0c;
+}
+
+.closeBtn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.04);
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.closeBtn:hover {
+  background: rgb(255 255 255 / 0.14);
+  border-color: rgb(255 255 255 / 0.42);
+}
+
+.modalPortrait {
+  position: relative;
+  width: min(100%, 280px);
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #141416;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.22),
+    0 24px 60px rgb(0 0 0 / 0.7);
+}
+
+.modalPortraitStudio {
+  background: radial-gradient(circle at 50% 34%, #404045 0%, #1d1d20 68%, #101012 100%);
+}
+
+.modalImg {
+  object-fit: cover;
+  transform: scale(var(--base-scale, 1));
+  transform-origin: var(--origin, 50% 50%);
+}
+
+.modalContent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.modalEdition {
+  margin-bottom: 12px;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.modalName {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.modalRole {
+  margin-top: 10px;
+  color: #d4d4d8;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.modalOrg {
+  margin-top: 4px;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.modalTopic {
+  margin-top: 20px;
+  padding-top: 16px;
+  width: 100%;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  color: #d4d4d8;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.modalTopic b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.modalBio {
+  margin-top: 14px;
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 44ch;
+}
+
+.modalActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.linkedinLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding-inline: 22px;
+  background: #fff;
+  color: #050505;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.linkedinLink:hover {
+  background: #d4d4d8;
+}
+
+.modalNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px clamp(24px, 4.5vw, 52px);
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.02);
+}
+
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding-inline: 14px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: transparent;
+  color: #f5f5f5;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.navBtn:hover {
+  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.36);
+}
+
+.navCount {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+  .header {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .headerSide {
+    padding-bottom: 0;
+  }
+
+  .sizeXl {
+    --d: clamp(200px, 26vw, 260px);
+  }
+  .sizeLg {
+    --d: clamp(185px, 23vw, 238px);
+  }
+  .sizeMd {
+    --d: clamp(168px, 21vw, 216px);
+  }
+  .sizeSm {
+    --d: clamp(154px, 19vw, 196px);
+  }
+}
+
+@media (max-width: 720px) {
+  .showcase {
+    padding-block: 76px 64px;
+  }
+
+  .rows {
+    gap: 10px;
+    margin-top: 40px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* Touch-friendly horizontal scroll on mobile without breaking visual rhythm */
+  .rowViewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-block: 18px;
+    padding-inline: 12px;
+  }
+
+  .rowViewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .parallax {
+    transform: none;
+  }
+
+  /* Disable infinite auto-translate on mobile so native swipe scrolling works effortlessly */
+  .track {
+    animation: none;
+  }
+
+  .duplicateItem {
+    display: none;
+  }
+
+  .item {
+    padding-inline: 10px;
+    transform: translateY(calc(var(--offset-y, 0px) * 0.45));
+  }
+
+  .sizeXl {
+    --d: 176px;
+  }
+  .sizeLg {
+    --d: 162px;
+  }
+  .sizeMd {
+    --d: 148px;
+  }
+  .sizeSm {
+    --d: 138px;
+  }
+
+  .motionBtn {
+    display: none;
+  }
+
+  .dialogInner {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 48px 24px 28px;
+  }
+
+  .modalPortrait {
+    width: 196px;
+  }
+
+  .modalContent {
+    align-items: center;
+  }
+
+  .modalActions {
+    justify-content: center;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .rows,
+  .controls {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .track {
+    animation: none;
+  }
+
+  .duplicateItem {
+    display: none;
+  }
+
+  .rowViewport {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-inline: var(--side);
+  }
+
+  .parallax {
+    transform: none;
+  }
+
+  .motionBtn {
+    display: none;
+  }
+}
