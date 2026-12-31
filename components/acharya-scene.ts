@@ -168,6 +168,7 @@ export function startAcharya(canvas: HTMLCanvasElement, signal: AbortSignal, sti
     raf = requestAnimationFrame(draw);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) raf ||= requestAnimationFrame(draw); }, { signal });
     addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
       const box = canvas.getBoundingClientRect();
       look.x = Math.max(-1, Math.min(1, (e.clientX - box.left - box.width / 2) / innerWidth * 2));
       look.y = Math.max(-1, Math.min(1, (e.clientY - box.top - box.height * .25) / innerHeight * 2));

@@ -17,7 +17,7 @@ export function LogoBelt() {
     const motion = () => belt.classList.toggle("moving", !calm.matches);
     motion();
     calm.addEventListener("change", motion, { signal: ends.signal });
-    belt.addEventListener("pointerenter", () => { hold = true; }, { signal: ends.signal });
+    belt.addEventListener("pointerenter", (e) => { hold = e.pointerType === "mouse"; }, { signal: ends.signal });
     belt.addEventListener("pointerleave", () => { hold = false; }, { signal: ends.signal });
     const observer = new IntersectionObserver(([e]) => { shown = e.isIntersecting; });
     observer.observe(belt);

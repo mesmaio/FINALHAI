@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { PAST_SPEAKERS, type Speaker } from "@/lib/speakers-data";
+import { getPortraitVars, speakerLabel } from "./speaker-portrait";
+import { SpeakerStage } from "./SpeakerStage";
 import styles from "./PastSpeakers.module.css";
-
 
 /** Splits speakers evenly across horizontal rows (2 rows up to 17 speakers, 3 rows for 18+). */
 function buildRows(speakers: Speaker[]): Speaker[][] {
@@ -15,14 +16,6 @@ function buildRows(speakers: Speaker[]): Speaker[][] {
     rows[index % rowCount].push(speaker);
   });
   return rows.filter((row) => row.length > 0);
-}
-
-function getPortraitVars(speaker: Speaker): CSSProperties {
-  return {
-    objectPosition: speaker.objectPosition ?? "50% 25%",
-    "--base-scale": speaker.baseScale ?? 1,
-    "--origin": speaker.origin ?? "50% 50%",
-  } as CSSProperties;
 }
 
 export function PastSpeakers() {
@@ -191,9 +184,7 @@ export function PastSpeakers() {
                   {[0, 1].map((copyIndex) =>
                     rowSpeakers.map((speaker) => {
                       const isDuplicate = copyIndex === 1;
-                      const label = [speaker.name, speaker.role, speaker.org]
-                        .filter(Boolean)
-                        .join(", ");
+                      const label = speakerLabel(speaker);
 
                       return (
                         <li
@@ -245,8 +236,12 @@ export function PastSpeakers() {
         })}
       </div>
 
+      {/* On phones, in place of the rows */}
+      <SpeakerStage speakers={PAST_SPEAKERS} busy={selectedIndex !== null} onOpen={openSpeaker} />
+
       <div className={styles.controls}>
-        <p className={styles.hint}>Hover to pause &middot; Select any portrait for details</p>
+        <p className={`${styles.hint} ${styles.rowsHint}`}><span className={styles.hoverHint}>Hover to pause &middot; </span>Select any portrait for details</p>
+        <p className={`${styles.hint} ${styles.stageHint}`}>Swipe, or tap a portrait for details</p>
         <button
           type="button"
           className={styles.motionBtn}

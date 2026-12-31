@@ -132,7 +132,9 @@ html:not(.js) :is(.hero,.cta) .scene::before{background-image:linear-gradient(va
 
 /* Takshashila: a still picture with its words below. With motion and WebGL, one screen that plays like a film */
 .monument{position:relative;isolation:isolate;color:#e7eff6;--fg:#fff;--acc:var(--pop);background:linear-gradient(var(--floor),var(--top) 22vh)}
-.site .hero:has(+.monument){--d:0px;--next:var(--floor);padding-bottom:var(--s5)}
+/* Not on phones, upright or on their side: there the film leads straight to the next section, and the 3D never loads */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){.site .monument{display:none}}
+@media (min-width:701px) and (min-height:501px),(min-width:701px) and (pointer:fine){.site .hero:has(+.monument){--d:0px;--next:var(--floor);padding-bottom:var(--s5)}}
 .monument-stage{overflow:hidden;padding-bottom:var(--s6)}
 .monument-stage>img{position:relative!important;height:auto!important;aspect-ratio:16/10;object-fit:cover}
 .monument canvas{display:none}
@@ -418,7 +420,7 @@ main:focus{outline:none}
   .card .card-top>picture img,.gallery img{filter:grayscale(1)}
   .card:hover .card-top>picture img,.gallery figure:hover img{filter:none}
 }
-@media (hover:hover){
+@media (hover:hover) and (pointer:fine){
   .btn:hover{background:var(--berry-deep)}
   .roll a:hover{background:var(--panel)}
   .btn-line:hover{background:var(--panel)}
@@ -463,8 +465,12 @@ main:focus{outline:none}
   .facts{grid-template-columns:1fr;gap:var(--s3)}
   .go{flex-direction:column;align-items:stretch}
   .count{align-items:stretch}
-  .scene{--w:100vw;height:calc(var(--w)*.54)}
+  .scene{--w:100vw;height:calc(var(--w)*.74)}
   .hero .scene{align-self:center;margin-top:0}
+  /* The home page shows Takshashila on the first screen, right under the title. The date, the button and the timer follow it */
+  .hero:not(.intro) :is(.facts,.film){order:1}
+  .hero:not(.intro) .dither{margin-bottom:0}
+  .hero:not(.intro) .facts{margin-top:var(--s3)}
   .scene::before,.scene canvas{left:0;aspect-ratio:6/13}
   html:not(.js) :is(.hero,.cta) .scene::before{background-image:linear-gradient(var(--top) 12%,transparent 42%),url(/assets/taxila/still-noon-tall.webp)}
   .timer{justify-content:space-between}
@@ -484,7 +490,7 @@ main:focus{outline:none}
   .intro .numbers>:nth-child(2){grid-column:span 2}
   .intro .scene{height:min(calc(var(--w)*.54),32svh)}
   .intro:has(.numbers) .scene{height:min(calc(var(--w)*.54),24svh)}
-  .intro .scene::before,.intro .scene canvas{top:calc(var(--w)*-1.6367)}
+  .intro .scene::before,.intro .scene canvas{top:calc(var(--w)*-1.4717)}
   .tabs ul{gap:20px}
   .when{padding-bottom:var(--s6)}
   .stages{grid-template-columns:1fr}
@@ -623,9 +629,10 @@ main:focus{outline:none}
   .brand img{transition:opacity .2s}
   #nav a,.foot a{position:relative;text-decoration:none;transition:transform .24s var(--settle)}
   #nav a::after,.foot a::after{content:"";position:absolute;inset:auto 0 7px;height:2px;background:currentColor;scale:0 1;transform-origin:left;transition:scale .25s var(--settle)}
-  #nav a:is(:hover,:focus-visible)::after,.foot a:is(:hover,:focus-visible)::after{scale:1}
+  :is(#nav,.foot) a:focus-visible::after{scale:1}
   :is(.card-top,.portrait,.gallery,.poster,.backer-logo) img,.portrait canvas{transition:scale .5s var(--settle),filter .2s}
-  @media (hover:hover){
+  @media (hover:hover) and (pointer:fine){
+    :is(#nav,.foot) a:hover::after{scale:1}
     #nav a:hover{transform:perspective(480px) rotateY(-13deg) rotateX(6deg)}
     .site :is(.btn,.chip,.menu,.cal-ticket):hover{transform:perspective(600px) translate3d(0,1px,-2px)}
     :is(.card,.feature,.people li,.gallery figure,.poster,.backers a):hover img,.people li:hover canvas{scale:1.035}
@@ -811,7 +818,10 @@ mark{padding:.06em .18em .1em}
 .guide-open img{width:72px;height:72px;background:var(--twilight)}
 .guide-open span{max-width:200px;padding:0 20px 0 14px;overflow:hidden;white-space:nowrap}
 /* Past the first screen only his face stays, so he covers no words */
-.guide-open.small:not(:hover,:focus-visible) span{max-width:0;padding:0;opacity:0}
+.guide-open.small:not(:focus-visible) span{max-width:0;padding:0;opacity:0}
+/* On a phone it is always just his face, so that it covers less */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){.guide-open:not(:focus-visible) span{max-width:0;padding:0;opacity:0}}
+@media (hover:hover) and (pointer:fine){.guide-open.small:hover span{max-width:200px;padding:0 20px 0 14px;opacity:1}}
 .guide-panel{--frame:var(--twilight);--card:#e7eff6;--said:#fff;--asked:var(--twilight);--text:var(--navy);--soft:#475785;--edge:#b3c7de;--link:var(--berry);position:relative;width:min(420px,100vw - 2*var(--s3))}
 /* Corners in steps, like the blocks he is built from */
 .guide-chat,.guide-log>p,.guide-offer,.guide-chat form{--c:4px;clip-path:polygon(0 calc(2*var(--c)),var(--c) calc(2*var(--c)),var(--c) var(--c),calc(2*var(--c)) var(--c),calc(2*var(--c)) 0,calc(100% - 2*var(--c)) 0,calc(100% - 2*var(--c)) var(--c),calc(100% - var(--c)) var(--c),calc(100% - var(--c)) calc(2*var(--c)),100% calc(2*var(--c)),100% calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) 100%,calc(2*var(--c)) 100%,calc(2*var(--c)) calc(100% - var(--c)),var(--c) calc(100% - var(--c)),var(--c) calc(100% - 2*var(--c)),0 calc(100% - 2*var(--c)))}
@@ -850,7 +860,7 @@ mark{padding:.06em .18em .1em}
 .guide-panel.live .guide-figure canvas{visibility:visible}
 .dots{display:flex;gap:6px}
 .dots i{width:8px;height:8px;background:var(--peri)}
-@media (hover:hover){.guide-prompts button:hover{color:var(--link)}.guide-close:hover{color:var(--ice)}.guide-offer button:hover{background:var(--berry-deep)}}
+@media (hover:hover) and (pointer:fine){.guide-prompts button:hover{color:var(--link)}.guide-close:hover{color:var(--ice)}.guide-offer button:hover{background:var(--berry-deep)}}
 @media (max-width:820px){
   .guide{right:12px;bottom:12px}
   .guide-open{height:60px;font-size:1rem}
