@@ -9,18 +9,20 @@ export function LogoBelt() {
   const beltRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const REST = 2200, MOVE = 700;
     const belt = beltRef.current!, row = belt.firstElementChild!;
     const ends = new AbortController();
     let hold = false, shown = false;
-    belt.classList.add("moving");
+    const motion = () => belt.classList.toggle("moving", !calm.matches);
+    motion();
+    calm.addEventListener("change", motion, { signal: ends.signal });
     belt.addEventListener("pointerenter", () => { hold = true; }, { signal: ends.signal });
     belt.addEventListener("pointerleave", () => { hold = false; }, { signal: ends.signal });
     const observer = new IntersectionObserver(([e]) => { shown = e.isIntersecting; });
     observer.observe(belt);
     const timer = setInterval(() => {
-      if (hold || !shown || document.hidden) return;
+      if (calm.matches || hold || !shown || document.hidden) return;
       const [first, second] = row.children as HTMLCollectionOf<HTMLElement>;
       const step = second.offsetLeft - first.offsetLeft;
       row.prepend(row.lastElementChild!);
@@ -28,6 +30,7 @@ export function LogoBelt() {
     }, REST + MOVE);
     return () => {
       ends.abort();
+      belt.classList.remove("moving");
       observer.disconnect();
       clearInterval(timer);
     };

@@ -2,13 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { AddToCalendar } from "@/components/AddToCalendar";
+import { Bust } from "@/components/Bust";
 import { EventFeature } from "@/components/EventFeature";
 import { HeroEffects } from "@/components/HeroEffects";
 import { LogoBelt } from "@/components/LogoBelt";
+import { Model } from "@/components/Model";
+import { Monument } from "@/components/Monument";
 import { PastSpeakers } from "@/components/PastSpeakers";
 import { SiteShell } from "@/components/SiteShell";
 import { Sky } from "@/components/Sky";
 import { getEvents } from "@/lib/events";
+import { FAQ } from "@/lib/taksh-data";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -49,10 +53,17 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <Monument />
+
       <section className="section paper" id="manifesto">
         <div className="wrap">
           <h2>India needs <em>founders.</em></h2>
-          <p className="statement">TAKSH brings <b>student innovators</b>, <b>startup founders</b> and <b>industry leaders</b> together for <mark>one day</mark> of making, challenging and connecting.</p>
+          <div className="illustration">
+            <p className="statement">
+              <span>TAKSH brings</span> <span><b>student innovators</b>,</span> <b>startup founders</b> <span>and <b>industry leaders</b></span>{" "}
+              <span>together for</span> <mark>one day</mark> <span>of making, challenging and connecting.</span>
+            </p>
+          </div>
           <ul className="asks">
             <li><h3>Vision</h3><p>What can we imagine?</p></li>
             <li><h3>Innovation</h3><p>What can we change?</p></li>
@@ -113,7 +124,7 @@ export default async function HomePage() {
           <div className="cards">
             <article className="card">
               <div className="card-top">
-                <Image src="/assets/img/card-boardroom.webp" sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 440px" alt="A team of students talking through a problem at a table" width={720} height={1160} />
+                <picture><Image src="/assets/img/card-boardroom.webp" sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 440px" alt="A team of students talking through a problem at a table" width={720} height={1160} /></picture>
                 <div className="card-title"><h3>The <em>Boardroom</em> Challenge</h3></div>
               </div>
               <div className="card-body">
@@ -128,7 +139,7 @@ export default async function HomePage() {
             </article>
             <article className="card">
               <div className="card-top">
-                <Image src="/assets/img/card-stage.webp" sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 440px" alt="A founder panel on a lit stage, in front of an audience" width={720} height={1160} />
+                <picture><Image src="/assets/img/card-stage.webp" sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 440px" alt="A founder panel on a lit stage, in front of an audience" width={720} height={1160} /></picture>
                 <div className="card-title"><h3>The Main <em>Stage</em></h3></div>
               </div>
               <div className="card-body">
@@ -142,7 +153,7 @@ export default async function HomePage() {
             </article>
             <article className="card">
               <div className="card-top">
-                <Image src="/assets/img/card-connect.webp" sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 440px" alt="Students talking and smiling in a busy room" width={720} height={1160} />
+                <picture><Image src="/assets/img/card-connect.webp" sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 440px" alt="Students talking and smiling in a busy room" width={720} height={1160} /></picture>
                 <div className="card-title"><h3>Learn and <em>Connect</em></h3></div>
               </div>
               <div className="card-body">
@@ -167,9 +178,9 @@ export default async function HomePage() {
             <p className="sub">Photos from Tekron, our campus tech fest.</p>
           </div>
           <div className="gallery">
-            <figure><Image src="/assets/img/robot-crowd-1400.webp" sizes="(max-width: 700px) 100vw, 700px" width={1400} height={788} alt="A crowd of students watching two robots compete" /></figure>
-            <figure><Image src="/assets/img/drone-hoops-1000.webp" sizes="(max-width: 700px) 50vw, 350px" width={1000} height={562} alt="A drone flying through coloured hoops" /></figure>
-            <figure><Image src="/assets/img/rc-cars-1000.webp" sizes="(max-width: 700px) 50vw, 350px" width={1000} height={562} alt="Students racing a remote-control car over a ramp" /></figure>
+            <figure><picture><Image src="/assets/img/robot-crowd-1400.webp" sizes="(max-width: 700px) 100vw, 700px" width={1400} height={788} alt="A crowd of students watching two robots compete" /></picture></figure>
+            <figure><picture><Image src="/assets/img/drone-hoops-1000.webp" sizes="(max-width: 700px) 50vw, 350px" width={1000} height={562} alt="A drone flying through coloured hoops" /></picture></figure>
+            <figure><picture><Image src="/assets/img/rc-cars-1000.webp" sizes="(max-width: 700px) 50vw, 350px" width={1000} height={562} alt="Students racing a remote-control car over a ramp" /></picture></figure>
           </div>
         </div>
       </section>
@@ -181,9 +192,9 @@ export default async function HomePage() {
             <p className="sub">The 2027 speakers will be announced here.</p>
           </div>
           <ul className="people">
-            {["Founder keynote", "Founder panel", "Fireside chat", "Expert session"].map((slot) => (
+            {["Founder keynote", "Founder panel", "Fireside chat", "Expert session"].map((slot, index) => (
               <li key={slot}>
-                <div className="portrait"><Image src="/assets/img/speaker-placeholder.svg" alt="" width={720} height={900} /></div>
+                <Bust index={index} />
                 <h3>To be announced</h3>
                 <p>{slot}</p>
               </li>
@@ -209,13 +220,12 @@ export default async function HomePage() {
           <div>
             <h2>FAQ</h2>
             <p className="sub">Details may still change before the event.</p>
+            <Model />
           </div>
           <div>
-            <details><summary>Who can attend TAKSH ’27?</summary><p>University students, aspiring founders, early-stage startup teams, mentors and investors from across India.</p></details>
-            <details><summary>What is the team size for Karobaar?</summary><p>One to five people, so you can enter alone. Teams can mix colleges. Every member must be a current school, UG or PG student.</p></details>
-            <details><summary>Is the competition online or offline?</summary><p>Both. Round 1 is online. Up to 8–10 shortlisted teams then pitch in person at Newton School of Technology, Pune, on 29 January 2027.</p></details>
-            <details><summary>Will outstation finalists get accommodation?</summary><p>Finalists will be sent guidance on places to stay near campus once results are out. The details are still to be confirmed.</p></details>
-            <details><summary>When do Karobaar entries close?</summary><p>Round 1 closes on 17 January 2027 at 11:59 PM IST.</p></details>
+            {FAQ.map(([question, answer]) => (
+              <details key={question}><summary>{question}</summary><p>{answer}</p></details>
+            ))}
           </div>
         </div>
       </section>

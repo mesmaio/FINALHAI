@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Depth } from "@/components/Depth";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 
@@ -11,6 +12,7 @@ export function SiteShell({ inner = false, children }: { inner?: boolean; childr
         {children}
       </main>
       <Footer />
+      <Depth />
     </div>
   );
 }

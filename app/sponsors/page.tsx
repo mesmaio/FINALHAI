@@ -1,17 +1,16 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { TicketDots } from "@/components/DotTitle";
 import { LogoBelt } from "@/components/LogoBelt";
 import { PageTop } from "@/components/PageTop";
 import { SiteShell } from "@/components/SiteShell";
+import { pageMetadata } from "@/lib/metadata";
 import { SPONSORS } from "@/lib/taksh-data";
 
-export const metadata: Metadata = {
-  title: "Sponsors",
-  description:
-    "Call for sponsorships: partner with TAKSH ’27, the official Entrepreneurship Summit of Newton School of Technology, Pune.",
-  alternates: { canonical: "/sponsors" },
-};
+export const metadata = pageMetadata(
+  "/sponsors",
+  "Sponsors",
+  "Call for sponsorships: partner with TAKSH ’27, the official Entrepreneurship Summit of Newton School of Technology, Pune."
+);
 
 const CONTACTS = [
   { role: "Partnerships Head", name: "Rameez Rahman", phone: "+91 93018 04524" },

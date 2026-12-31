@@ -33,7 +33,7 @@ export function EventTabs({
   useEffect(() => {
     const list = listRef.current;
     const tab = list?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (list && tab) list.scrollTo({ left: tab.offsetLeft - list.clientWidth / 3, behavior: "smooth" });
+    if (list && tab) list.scrollTo({ left: tab.offsetLeft - list.clientWidth / 3 });
   }, [active]);
 
   return (

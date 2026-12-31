@@ -152,14 +152,17 @@ void main(){
  c=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.);
  o1=vec4(mix(12.92*c,1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055,step(.0031308,c))+n,al);
 }`;
+  /* The camera leans a little. How far each thing slides: near (1 is 60 m away or less) moves most, the sky (0) not at all */
+  const LEAN = `vec2 lean(vec2 q,vec2 g){vec2 r=(eye.xy*f-eye.z*(g-vec2(.5,yh)))/60.;r*=min(1.,(part>1.?.022:.012)/max(length(r),1e-6))*smoothstep(0.,.045,min(min(q.x,1.-q.x),(1.-q.y)*part));return vec2(r.x,-r.y/part);}`;
   /* The light pass, many times a second: clouds behind the court, mist on the fields, the moving water, the lamps */
   const LIVE = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec2 uv; out vec4 o;
-uniform sampler2D tBack,tLand,tMask,tLamp,tNA,tNB,tNC,tFA,tFB,tFC,tOrder,tNoise;
+uniform sampler2D tBack,tLand,tMask,tLamp,tNA,tNB,tNC,tFA,tFB,tFC,tOrder,tNoise,tNear;
 uniform vec2 size,gap,shift,shown,rest; uniform float wind,f,yh,high,part,t,lamp,glow,lit,calm,ramp,cap,mist;
-uniform vec4 streak; uniform vec3 wa,ma,cloud,moon,amb,farc,mistc; uniform vec2 wb,mb;
+uniform vec4 streak; uniform vec3 wa,ma,cloud,moon,amb,farc,mistc,eye; uniform vec2 wb,mb;
 const vec3 LU=vec3(.2126,.7152,.0722);
+${LEAN}
 vec3 dec(vec3 v){vec3 y=pow(v,vec3(2.2));return y/max(vec3(1.)-y,vec3(.004));}
 vec3 tone(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 enc(vec3 c){return mix(12.92*c,1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055,step(.0031308,c));}
@@ -170,7 +173,9 @@ vec4 puff(sampler2D A,sampler2D B,sampler2D C,vec2 q,vec2 gx,vec2 gy,float hz,fl
 void main(){
  vec2 g=vec2(uv.x,uv.y*size.y/size.x),q=vec2(uv.x,1.-g.y/part); ivec2 px=ivec2(gl_FragCoord.xy); vec4 s=texelFetch(tBack,px,0); vec3 c=s.rgb;
  if(q.y<=0.){o=vec4(c,1.);return;}
- float al=texelFetch(tLand,px,0).a; vec3 mk=texture(tMask,q).rgb; float k=.42826/f;
+ vec2 at=uv; float al=texelFetch(tLand,px,0).a;
+ if(any(notEqual(eye,vec3(0)))){ vec2 ray=lean(q,g),n=q; for(int i=0;i<5;i++)n=q+ray*textureLod(tNear,n,0.).r; at+=(n-q)*vec2(1.,-part*size.x/size.y); q=n; al=texture(tLand,at).a; }
+ vec3 mk=texture(tMask,q).rgb; float k=.42826/f;
  if(al<.995){ float s1=.24+.62*uv.x,edge=mix(rest.x,rest.y,smoothstep(gap.x,gap.y,g.x)),side=1.-smoothstep(gap.x-.03,gap.x+.13,g.x)*smoothstep(gap.y+.03,gap.y-.17,g.x),up=smoothstep(edge-.058,edge-.006,g.y+(texture(tNoise,g*vec2(2.6,3.4)+vec2(t*.0004,.13)).r*.7+texture(tNoise,g*vec2(8.,10.)+.6).r*.3-.32)*.075*step(gap.x,1.)); float lim=exp(mix(log(1.6),log(cap),up*side)),keep=1.-up*side*.94,h=.004+(g.y-yh)*k/s1,u0=log(s1/.55)/.62*k;
   vec2 r=vec2(.5+u0,1.-h/.13043),gx=vec2(k/s1/size.x,0.),gy=vec2(0.,k/s1/(.13043*size.x)); float top=smoothstep(0.,.06,r.y)*step(r.y,1.)*smoothstep(part,part-.05,g.y);
   if(streak.a>.001){ vec2 p=vec2((g.x-.5)*.985/f+.5,(g.y-yh)*.985/f); p.y-=p.x*.36+.10*p.x*p.x; p.x-=t*.0005*(1.+5.*wind); vec2 wv=vec2(texture(tNoise,p*vec2(1.1,1.9)).r,texture(tNoise,p*vec2(1.3,2.3)+.4).r)-.5; p+=wv*vec2(.10,.045);
@@ -179,8 +184,8 @@ void main(){
   if(wind>0.) r+=(vec2(texture(tNoise,r*vec2(3.,.9)+vec2(t*.006,0.)).r,texture(tNoise,r*vec2(4.,1.1)+vec2(.4,t*.008)).r)-.5)*vec2(.010,.075)*wind*smoothstep(1.,.75,r.y);
   vec2 rf=vec2((r.x-.5)*1.25+.5-shift.y,1.-(h*1.25-.004)/.13043); vec4 w=puff(tFA,tFB,tFC,rf,gx*1.25,gy*1.25,.46,lim); c=mix(c,w.rgb,w.a*shown.y*keep*top*.92*step(0.,rf.y));
   w=puff(tNA,tNB,tNC,vec2(r.x-shift.x,r.y),gx,gy,.24,lim); c=mix(c,w.rgb,w.a*shown.x*keep*top); }
- if(al>0.){ vec2 p=uv,m=q;
-  if(mk.g>.02){ float dn=max(yh-g.y,.004),d=1./dn,x=g.x-.5; vec2 v=vec2(.30,1.)*(sin(d*2.9-t*1.25+x*d*1.7)+.7*sin(d*5.3+t*1.9-x*d*3.1)+.45*sin(d*9.1-t*2.7+x*d*6.3))*dn*.0062; vec2 m2=q+vec2(v.x,-v.y/part); float wet=smoothstep(.86,1.,texture(tMask,m2).g)*smoothstep(.86,1.,mk.g); p=uv+v*vec2(1.,size.x/size.y)*wet; m=q+(m2-q)*wet; }
+ if(al>0.){ vec2 p=at,m=q;
+  if(mk.g>.02){ float dn=max(yh-g.y,.004),d=1./dn,x=g.x-.5; vec2 v=vec2(.30,1.)*(sin(d*2.9-t*1.25+x*d*1.7)+.7*sin(d*5.3+t*1.9-x*d*3.1)+.45*sin(d*9.1-t*2.7+x*d*6.3))*dn*.0062; vec2 m2=q+vec2(v.x,-v.y/part); float wet=smoothstep(.86,1.,texture(tMask,m2).g)*smoothstep(.86,1.,mk.g); p=at+v*vec2(1.,size.x/size.y)*wet; m=q+(m2-q)*wet; }
   vec3 l=texture(tLand,p).rgb;
   if(lamp+glow>.002){ vec3 or=texture(tOrder,q).rgb; float on=smoothstep(or.r*.9,or.r*.9+.1,lit),fl=1.+.30*(texture(tNoise,vec2(or.g*7.+q.x*1.5,t*.11+or.g*3.)).g-.5)+.12*(texture(tNoise,vec2(or.g*13.+q.x*3.,t*.43)).g-.5); l=enc(tone(back(l)+dec(texture(tLamp,m).rgb)*vec3(1.,.47,.15)*max(lamp*on,glow*smoothstep(.30,.75,or.b))*fl)); }
   float dist=(exp2(mk.b*8.)-1.)*50.; if(dist>230.&&mk.g<.5){ float n=texture(tNoise,vec2(g.x*.55/f-t*.0021,(g.y-yh)*2.2+.2)).r*.62+texture(tNoise,vec2(g.x*1.3/f-t*.0034,(g.y-yh)*4.6+.55)).r*.38; float a=smoothstep(270.,1100.,dist)*(1.-.45*smoothstep(1800.,5200.,dist))*exp(-max(0.,g.y-yh)*15./f)*smoothstep(.22,.72,n); l=mix(l,mistc,clamp(a*mist,0.,.9)); }
@@ -189,7 +194,9 @@ void main(){
 }`;
   /* Flags, birds and flames: a few small shapes on top */
   const VBIT = `#version 300 es
-in vec4 a,b;uniform float ar;out vec2 q;flat out vec4 k;void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);q=c*2.-1.;k=b;vec2 p=a.xy+q*a.zw*.5;gl_Position=vec4(p.x*2.-1.,p.y*2.*ar-1.,0,1);}`;
+precision highp float;in vec4 a,b;uniform sampler2D tNear;uniform vec3 eye;uniform float ar,f,yh,part;out vec2 q;flat out vec4 k;
+${LEAN}
+void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1);q=c*2.-1.;k=b;vec2 p=a.xy+q*a.zw*.5;if(b.x!=1.){vec2 n=vec2(b.x<.5?a.x-a.z*.5:a.x,1.-a.y/part);p-=lean(n,a.xy)*textureLod(tNear,n,0.).r*vec2(1.,-part);}gl_Position=vec4(p.x*2.-1.,p.y*2.*ar-1.,0,1);}`;
   const BITS = `#version 300 es
 precision highp float;in vec2 q;flat in vec4 k;out vec4 o;uniform float t;uniform vec3 cloth,wing;
 void main(){ float a=0.;vec3 c=vec3(0);
@@ -213,7 +220,7 @@ void main(){ float a=0.;vec3 c=vec3(0);
     gl.bindVertexArray(vFull); gl.bindBuffer(gl.ARRAY_BUFFER, all); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(vFew); gl.bindBuffer(gl.ARRAY_BUFFER, few); for (const i of [0, 1]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i, 1); }
     calmly.use(); NAMES.forEach((n, i) => calmly.unit(n, i));
-    const PARTS = ["tBack", "tLand", "tMask", "tLamp", "tNA", "tNB", "tNC", "tFA", "tFB", "tFC", "tOrder", "tNoise"]; live.use(); PARTS.forEach((n, i) => live.unit(n, i));
+    const PARTS = ["tBack", "tLand", "tMask", "tLamp", "tNA", "tNB", "tNC", "tFA", "tFB", "tFC", "tOrder", "tNoise", "tNear"]; live.use(); PARTS.forEach((n, i) => live.unit(n, i)); bits.use(); bits.unit("tNear", PARTS.length - 1);
     const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     const black = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
@@ -228,9 +235,21 @@ void main(){ float a=0.;vec3 c=vec3(0);
       const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); return t; })();
     /* Sky and court for this minute wait here, for the light pass to draw over */
     const frame = gl.createFramebuffer(); let sheets = null; const room = (w, h) => { if (sheets?.w === w && sheets.h === h) return; sheets?.t.forEach((t) => gl.deleteTexture(t)); sheets = { w, h, t: [tex(), tex()] }; gl.bindFramebuffer(gl.FRAMEBUFFER, frame); sheets.t.forEach((t, i) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); }); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
+    /* How near each part of the view is, from the blue of the mask. Reaches a little past every outline and is then
+       softened, so that the camera moves whole things and never tears their edges */
+    const nearness = (img) => {
+      const k = 320 / max(img.width, img.height), w = Math.round(img.width * k), h = Math.round(img.height * k), c = document.createElement("canvas"); c.width = w; c.height = h;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h); const pic = g.getImageData(0, 0, w, h);
+      let a = new Float32Array(w * h).map((_, i) => { const b = pic.data[i * 4 + 2] / 255; return b > 0.88 ? 0 : min(1, 60 / max(1, (pow(2, b * 8) - 1) * 50)); });
+      const pass = (r, dx, join, end) => { const out = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (let o = -r; o <= r; o++) v = join(v, a[clamp(y + (dx ? 0 : o), 0, h - 1) * w + clamp(x + (dx ? o : 0), 0, w - 1)]); out[y * w + x] = end(v); } a = out; };
+      for (const dx of [1, 0]) pass(7, dx, max, (v) => v);
+      for (const dx of [1, 0, 1, 0]) pass(2, dx, (v, n) => v + n, (v) => v / 5);
+      a.forEach((v, i) => { pic.data[i * 4] = v * 255; pic.data[i * 4 + 3] = 255; });
+      const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pic); return t;
+    };
     /* Pictures: fetched once, kept while they are near in time */
     const get = (name) => { let e = store.get(name); if (e) { e.used = performance.now(); return e; } e = { used: performance.now(), tex: null }; store.set(name, e);
-      e.wait = (async () => { const img = new Image(); img.decoding = "async"; img.src = opts.url(name); await img.decode(); const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); if (/^\w+-(sun|moon\d|sky|lamp|east|west|mask|[abc]$)/.test(name)) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } if (/^(near|far)/.test(name)) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); e.tex = t; e.since = performance.now(); })().catch(() => { store.delete(name); throw 0; }); return e; };
+      e.wait = (async () => { const img = new Image(); img.decoding = "async"; img.src = opts.url(name); await img.decode(); const t = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); if (/^\w+-(sun|moon\d|sky|lamp|east|west|mask|[abc]$)/.test(name)) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } if (/^(near|far)/.test(name)) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); if (/-mask-/.test(name)) e.near = nearness(img); e.tex = t; e.since = performance.now(); })().catch(() => { store.delete(name); throw 0; }); return e; };
     const need = (L) => { const z = opts.size(), n = (s) => `${L.view}-${s}-${z}`, a = pair(P, L.p > 1.5 ? L.p - 1.5 : L.p), b = pair(Q, L.q), sunOn = max(...L.cloud, ...L.sun) > 1e-4, moonOn = max(...L.moon) > 1e-4;
       return { a, b, lamp: n("lamp"), list: { tMask: n("mask"), tSky: n("sky"), tGlow: max(...L.glow) > 1e-4 ? n(L.east ? "east" : "west") : "", tS0: sunOn ? n("sun" + a[0]) : "", tS1: sunOn ? n("sun" + a[1]) : "", tM0: moonOn ? n("moon" + b[0]) : "", tM1: moonOn ? n("moon" + b[1]) : "", tMoon: moonOn ? "moon" : "" } }; };
     const ROWS = ["near-a", "near-b", "near-c", "far-a", "far-b", "far-c"], load = (L) => { const m = need(L); return Promise.all([...Object.values(m.list), m.lamp].filter(Boolean).map((n) => get(n).wait)); };
@@ -246,17 +265,19 @@ void main(){ float a=0.;vec3 c=vec3(0);
       one("calm", calm.y); one("ramp", calm.ramp); one("cap", CAP + 0.022); one("spin", L.hour * 15 * RAD); one("edge", calm.edge ?? h / w); one("soft", calm.soft ?? 0.38 * h / w); three("top", topColour(L));
       three("sunD", aim(L.glowAz, L.alt)); three("moonD", aim(L.mAz, L.mAlt)); three("sun", L.sun); three("amb", L.amb); three("glow", L.glow); three("moon", L.moon); three("disc", L.disc); three("halo", L.halo); three("base", [0.0035, 0.0055, 0.0125].map((x) => x * step(0, -9, L.real)));
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      now = { L, calm, w, h, mask: store.get(list.tMask)?.tex, lamp: store.get(lamp)?.tex, far: farLight(L), sunW: sixWays(aim(L.az, max(L.alt, 4))), moonW: sixWays(aim(L.mAz, L.mAlt + 4)) }; return ready;
+      now = { L, calm, w, h, mask: store.get(list.tMask)?.tex, near: store.get(list.tMask)?.near, lamp: store.get(lamp)?.tex, far: farLight(L), sunW: sixWays(aim(L.az, max(L.alt, 4))), moonW: sixWays(aim(L.mAz, L.mAlt + 4)) }; return ready;
     };
-    /* move(): the light pass. `s` is the time in seconds, `still` leaves out what only makes sense in motion */
+    /* move(): the light pass. `s` is the time in seconds, `still` leaves out what only makes sense in motion.
+       `eye` is where the camera stands, in metres from its place: right, up, forward */
     let now = null, begun = 0;
-    const move = (s, still) => {
+    const move = (s, still, eye) => {
       if (!now || !sheets || !now.mask || sheets.w !== canvas.width || sheets.h !== canvas.height) return; const { L, calm, w, h, far } = now, v = L.v, tall = L.view === "tall", t = still ? 40 : s % 7200, spots = SPOTS[L.view];
       if (L.lamp > 0.002) begun ||= s; else begun = 0; // on a night visit the lamps are lit one after another, once
       const lit = min(step2(2.6, -4.4, L.real), still ? 1 : (s - begun) / 6), rows = ROWS.map((n) => store.get(n)?.tex), age = (n) => still ? 1 : clamp((performance.now() - (store.get(n)?.since ?? 1e15)) / 1400);
       const shown = [rows[0] && rows[1] && rows[2] ? age("near-c") : 0, rows[3] && rows[4] && rows[5] ? age("far-c") : 0];
-      live.use(); gl.bindVertexArray(vFull); gl.disable(gl.BLEND); gl.viewport(0, 0, w, h);
-      [sheets.t[0], sheets.t[1], now.mask, now.lamp || black, ...rows.map((x) => x || black), order(L.view), noise].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
+      if (still) eye = [0, 0, 0];
+      live.use(); live.three("eye", eye); gl.bindVertexArray(vFull); gl.disable(gl.BLEND); gl.viewport(0, 0, w, h);
+      [sheets.t[0], sheets.t[1], now.mask, now.lamp || black, ...rows.map((x) => x || black), order(L.view), noise, now.near || black].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
       live.two("size", w, h); live.two("gap", ...(calm.gap || [0.36, 0.72])); live.one("wind", still ? 0 : calm.wind || 0); live.two("shift", (START.near + s * (calm.wind ? (tall ? 0.013 : 0.0095) : 0.0018)) % 1, (START.far + s * (calm.wind ? (tall ? 0.007 : 0.005) : 0.0011)) % 1); live.two("shown", ...shown);
       live.one("f", v.f); live.one("yh", v.yh); live.one("high", min(calm.high ?? v.part, v.part - 0.012)); live.one("part", v.part); live.one("t", t); live.one("lamp", now.lamp ? 1.15 * mix(0.55, 1, L.lamp) * step(0, 0.02, L.lamp) : 0); live.one("glow", now.lamp ? GLOW * step(-6, 3, L.real) : 0); live.one("lit", lit); live.two("rest", ...(calm.rest || [calm.y, calm.y])); live.one("calm", calm.y); live.one("ramp", calm.ramp); live.one("cap", CAP + 0.022);
       live.one("mist", mix(0.62, 0.34, step(8, 30, L.alt))); live.three("wa", now.sunW.slice(0, 3)); live.two("wb", now.sunW[3], now.sunW[4]); live.three("ma", now.moonW.slice(0, 3)); live.two("mb", now.moonW[3], now.moonW[4]);
@@ -272,11 +293,11 @@ void main(){ float a=0.;vec3 c=vec3(0);
       }
       if (now.lamp) for (const [x, y, k, o, , see] of spots.lamps) if (see) { const on = step(o * 0.9, o * 0.9 + 0.1, lit); if (on > 0) { const z = max(k * 3.4, 7 / w); add(x, y, z, z, 2, (x * 37 + y * 91) % 1, 0, on * 0.42 * mix(0.3, 1, L.lamp)); } }
       if (!list.length) return; const cloth = [0.105, 0.022, 0.026].map((x, i) => srgb(curve(x * lightOn[i] + far[i] * 0.10))), wing = lightOn.map((x) => srgb(curve(x * 0.95)));
-      bits.use(); gl.bindVertexArray(vFew); gl.bindBuffer(gl.ARRAY_BUFFER, few); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bits.one("t", t); bits.one("ar", w / h); bits.three("cloth", cloth); bits.three("wing", wing); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length / 8); gl.disable(gl.BLEND);
+      bits.use(); bits.three("eye", eye); bits.one("f", v.f); bits.one("yh", v.yh); bits.one("part", v.part); gl.bindVertexArray(vFew); gl.bindBuffer(gl.ARRAY_BUFFER, few); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(list), gl.DYNAMIC_DRAW); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); bits.one("t", t); bits.one("ar", w / h); bits.three("cloth", cloth); bits.three("wing", wing); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length / 8); gl.disable(gl.BLEND);
     };
     const rows = () => Promise.all(ROWS.map((n) => get(n).wait)).catch(() => {});
 
-    const tidy = () => { const old = [...store].filter(([n, e]) => e.tex && !/^(near|far)|moon$/.test(n)).sort((x, y) => x[1].used - y[1].used); while (old.length > 9) { const [n, e] = old.shift(); gl.deleteTexture(e.tex); store.delete(n); } };
+    const tidy = () => { const old = [...store].filter(([n, e]) => e.tex && !/^(near|far)|moon$/.test(n)).sort((x, y) => x[1].used - y[1].used); while (old.length > 9) { const [n, e] = old.shift(); gl.deleteTexture(e.tex); gl.deleteTexture(e.near ?? null); store.delete(n); } };
     return { gl, load, rows, draw, move, tidy };
   }
 
@@ -311,13 +332,23 @@ void main(){ float a=0.;vec3 c=vec3(0);
       const [l, r] = [facts.firstElementChild, facts.lastElementChild].map((el) => { const q = document.createRange(); q.selectNodeContents(el); return q.getBoundingClientRect(); });
       return { y: (a.bottom - b.bottom) / a.width, high: (a.bottom - b.top) / a.width, ramp: wide ? 0.1 : 0.3, rest: wide ? [l, r].map((q) => (a.bottom - q.bottom) / a.width) : null, gap: wide ? [(l.right - a.left) / a.width, (r.left - a.left) / a.width] : [2, 3], edge, soft, wind };
     };
-    /* Movement: about 30 pictures a second, only while this part of the page is on the screen. A slow computer gets fewer
+    /* Movement: about 30 pictures a second, or every frame while the camera moves, only while this part of the page is on the screen. A slow computer gets fewer
        dots first, and a picture that stands still if that does not help. So does anyone who asked for less motion */
     const less = matchMedia("(prefers-reduced-motion:reduce)"), moving = () => !less.matches && fine > 0.5; let rowed = false;
+    /* The camera leans with the mouse, rises as you scroll, and glides into its place when the picture first shows */
+    const FROM = [-0.52, 0.21, -0.68]; let px = 0, py = 0, at0 = 0, glide = 0, fresh = true, sways = false, cam = [0, 0, 0], eye3 = cam;
+    const lean = (at, dt) => {
+      const a = box.closest(".hero,.cta").getBoundingClientRect().top, rise = clamp((72 - a) / max(1, box.getBoundingClientRect().bottom - a)), to = [px * 0.75, py * 0.3 + rise * 0.5, rise * 1.2], k = 1 - exp(-min(dt, 50) / 95);
+      if (glide) glide = 1 - step(0, 1800, at - (at0 ||= at));
+      const far = to.some((v, i) => abs(v - cam[i]) > 0.0005); sways = far || glide > 0; cam = far ? cam.map((v, i) => mix(v, to[i], k)) : to; eye3 = cam.map((v, i) => mix(v, FROM[i], glide));
+    };
+    const centre = () => { px = py = 0; };
+    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { px = clamp(2 * e.clientX / innerWidth - 1, -1, 1); py = clamp(1 - 2 * e.clientY / innerHeight, -1, 1); } }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", centre); addEventListener("blur", centre);
     const run = () => { if (!loop) { last = 0; loop = requestAnimationFrame(next30); } };
     const next30 = (at) => {
       loop = 0; if (!paint || !box || !seen || !moving() || !canvas.classList.contains("on")) return; loop = requestAnimationFrame(next30);
-      const gone = at - last; if (gone < 31) return; if (last && gone < 250) { slow = mix(slow, gone, 0.04); if (slow > 62) { slow = 34; fine -= 0.25; update(); return; } } last = at; paint.move(Date.now() / 1e3);
+      const gone = at - last; if (gone < 31 && !sways) return; if (last && gone < 250) { slow = mix(slow, gone, 0.04); if (slow > 62) { slow = 34; fine -= 0.25; update(); return; } } last = at; lean(at, gone); paint.move(Date.now() / 1e3, false, eye3);
     };
     less.addEventListener("change", () => update());
     /* "Shaping Tomorrow" at the foot of the home page has the same sky. The two are never on the screen together, so the one
@@ -329,7 +360,7 @@ void main(){ float a=0.;vec3 c=vec3(0);
       if (!paint || !box || !seen || !canvas.clientWidth) return; const me = ++turn, l = lightAt(site.hour); fit();
       try { await paint.load(l); } catch { if (!canvas.classList.contains("on")) simple(); return; }
       if (me !== turn || !paint || !box || !canvas.clientWidth) return; paint.tidy();
-      if (paint.draw(l, fit())) { paint.move(Date.now() / 1e3, !moving()); canvas.classList.add("on"); site.drawn = l.hour; run(); if (!rowed) { rowed = true; paint.rows().then(update); } }
+      if (paint.draw(l, fit())) { if (fresh && moving()) { fresh = false; glide = 1; at0 = 0; eye3 = FROM; } paint.move(Date.now() / 1e3, !moving(), eye3); canvas.classList.add("on"); site.drawn = l.hour; run(); if (!rowed) { rowed = true; paint.rows().then(update); } }
     };
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); paint = null; rowed = false; });
     canvas.addEventListener("webglcontextrestored", () => { setup(); update(); });
@@ -341,7 +372,7 @@ void main(){ float a=0.;vec3 c=vec3(0);
     site.scene = (el) => {
       if (el !== top) {
         if (top) leave();
-        box = top = el; home = !el.closest(".intro"); seen = true;
+        box = top = el; home = !el.closest(".intro"); seen = fresh = true;
         if (!plain) { box.append(canvas); if (!paint) setup(); eye.observe(el); size.observe(el); }
         update();
       }
