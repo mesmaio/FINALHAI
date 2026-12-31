@@ -1,0 +1,1007 @@
+/* ==========================================================================
+   TAKSH '27 /team — Clean Editorial Layout with Six Guilds
+   ========================================================================== */
+
+/* ---------- 1. Sticky Chapter Navigator ---------- */
+.chapterNavWrap {
+  position: sticky;
+  top: 72px;
+  z-index: 9;
+  border-bottom: 1px solid #b3c7de;
+  background: rgb(243 247 252 / 0.94);
+  backdrop-filter: blur(8px);
+}
+
+.chapterNav {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 10px;
+}
+
+.chapterNav::-webkit-scrollbar {
+  display: none;
+}
+
+.chapterPill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  flex: none;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  color: #475785;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.chapterPill:hover,
+.chapterPill:focus-visible {
+  color: #1b2a5a;
+  border-color: #b3c7de;
+}
+
+.chapterPillActive {
+  color: #1b2a5a;
+  border-color: #963541;
+  background: #e2ecf7;
+}
+
+.chapterPillNum {
+  color: #963541;
+  font: italic 400 0.875rem/1 var(--serif);
+}
+
+.progressTrack {
+  width: 100%;
+  height: 2px;
+  background: transparent;
+}
+
+.progressBar {
+  width: 100%;
+  height: 100%;
+  background: #963541;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* ---------- 3. Shared Department Band & Portrait Interactions ---------- */
+.band {
+  position: relative;
+  overflow: hidden;
+}
+
+.bandInner {
+  position: relative;
+  z-index: 2;
+}
+
+.chapterTag {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--acc);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.cardBtn {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  perspective: 900px;
+}
+
+.passCard {
+  --notch: 11px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  filter: drop-shadow(0 14px 26px rgb(9 18 43 / 0.14));
+}
+
+.cardBtn:hover .passCard,
+.cardBtn:focus-visible .passCard {
+  transform: translateY(-6px) rotateX(var(--rx)) rotateY(var(--ry));
+  filter: drop-shadow(0 26px 40px rgb(9 18 43 / 0.28));
+}
+
+/* Top Clean White Card (Notched bottom corners) */
+.passTop {
+  position: relative;
+  padding: 12px 12px 14px;
+  background: #ffffff;
+  border: 1px solid var(--card-border, #b8c2d1);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  box-shadow: inset 0 0 0 3px var(--card-inset, rgb(148 163 184 / 0.16));
+  -webkit-mask:
+    radial-gradient(circle at 0 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle at 0 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+  overflow: hidden;
+}
+
+/* Subtle metallic foil sheen on hover */
+.passTop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 240px at var(--mx) var(--my),
+    var(--foil-glow, rgb(226 234 245 / 0.45)),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.cardBtn:hover .passTop::after,
+.cardBtn:focus-visible .passTop::after {
+  opacity: 1;
+}
+
+.folioHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--header-rule, rgb(27 42 90 / 0.16));
+}
+
+.folioCode {
+  color: var(--folio-ink, #1b2a5a);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.folioTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(27 42 90 / 0.06);
+  color: var(--folio-ink, #1b2a5a);
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.liveDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bindu-bg, #263b7a);
+}
+
+.portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #edf1f7;
+  border: 1.5px solid var(--card-border, #9aa6b8);
+  outline: 1px solid var(--card-inset, rgb(27 42 90 / 0.18));
+  outline-offset: -5px;
+  transition: border-color 0.35s ease;
+}
+
+.cardBtn:hover .portrait,
+.cardBtn:focus-visible .portrait {
+  border-color: var(--portrait-hover, #1b2a5a);
+}
+
+/* Manuscript corner brackets */
+.cornerTL,
+.cornerTR,
+.cornerBL,
+.cornerBR {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--bracket-color, #e6ecf5);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 2;
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.cornerTL { top: 7px; left: 7px; border-width: 1.5px 0 0 1.5px; }
+.cornerTR { top: 7px; right: 7px; border-width: 1.5px 1.5px 0 0; }
+.cornerBL { bottom: 7px; left: 7px; border-width: 0 0 1.5px 1.5px; }
+.cornerBR { bottom: 7px; right: 7px; border-width: 0 1.5px 1.5px 0; }
+
+.cardBtn:hover .cornerTL,
+.cardBtn:hover .cornerTR,
+.cardBtn:hover .cornerBL,
+.cardBtn:hover .cornerBR {
+  border-color: #ffffff;
+}
+
+/* Perforated Manuscript Tear-Line */
+.passDivider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 2px;
+  margin-inline: 14px;
+  z-index: 3;
+}
+
+.tearLine {
+  flex: 1;
+  border-top: 1.5px dashed var(--tear-color, #aeb9c9);
+}
+
+.bindu {
+  display: none;
+}
+
+/* Bottom Manuscript Stub (3D Blender Gold for Committee, Silver for other guilds) */
+.passStub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  height: 136px;
+  padding: 22px 18px 14px;
+  background-color: transparent;
+  background-image: var(--stub-plate, url("/assets/img/manuscript-silver.webp"));
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border: 0;
+  color: var(--stub-ink, #141e38);
+  overflow: hidden;
+}
+
+.stubMeta,
+.carvedWrap,
+.portfolio,
+.stubFooter {
+  position: relative;
+  z-index: 1;
+}
+
+.stubMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.guildStamp {
+  color: var(--stub-muted, #364463);
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Full natural colour portraits + subtle zoom on hover */
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cardBtn:hover .img,
+.cardBtn:focus-visible .img {
+  transform: scale(1.05);
+}
+
+.imgContain {
+  object-fit: contain;
+}
+
+.imgMannat {
+  object-position: 52% 41%;
+  transform: scale(1.7);
+  transform-origin: 52% 41%;
+}
+
+.cardBtn:hover .imgMannat {
+  transform: scale(1.76);
+}
+
+.imgAnuradha {
+  object-position: 46% 38%;
+  transform: scale(1.65);
+  transform-origin: 46% 38%;
+}
+
+.cardBtn:hover .imgAnuradha {
+  transform: scale(1.71);
+}
+
+.imgManvik {
+  object-position: 52% 31%;
+  transform: scale(1.7);
+  transform-origin: 52% 31%;
+}
+
+.cardBtn:hover .imgManvik {
+  transform: scale(1.76);
+}
+
+.imgShlok {
+  object-position: 44% 43%;
+  transform: scale(1.9);
+  transform-origin: 44% 43%;
+}
+
+.cardBtn:hover .imgShlok {
+  transform: scale(1.96);
+}
+
+.imgGaurav {
+  object-position: 48% 44%;
+  transform: scale(1.8);
+  transform-origin: 48% 44%;
+}
+
+.cardBtn:hover .imgGaurav {
+  transform: scale(1.86);
+}
+
+.role {
+  display: inline-block;
+  color: var(--stub-muted, #364463);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: letter-spacing 0.3s ease;
+}
+
+.cardBtn:hover .role,
+.cardBtn:focus-visible .role {
+  letter-spacing: 0.15em;
+}
+
+/* Carved-with-Ink Name + Calligraphic SVG Stroke */
+.carvedWrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding-bottom: 8px;
+}
+
+.name {
+  position: relative;
+  color: var(--stub-ink, #141e38);
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 0.55),
+    0 -0.5px 0 rgb(15 23 42 / 0.28);
+}
+
+.inkNib {
+  position: absolute;
+  top: 2px;
+  bottom: 10px;
+  left: 0;
+  width: 2.5px;
+  background: linear-gradient(180deg, transparent, var(--stub-ink, #141e38), #475785, transparent);
+  box-shadow: 0 0 8px rgb(255 255 255 / 0.85);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.inkStrokeSvg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 9px;
+  color: var(--stub-ink, #141e38);
+  pointer-events: none;
+}
+
+.inkStrokeSvg path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cardBtn:hover .name,
+.cardBtn:focus-visible .name {
+  animation: nameInkCarve 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cardBtn:hover .inkNib,
+.cardBtn:focus-visible .inkNib {
+  animation: nibGlide 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cardBtn:hover .inkStrokeSvg path,
+.cardBtn:focus-visible .inkStrokeSvg path {
+  animation: inkReCarve 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nameInkCarve {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    letter-spacing: 0.04em;
+    opacity: 0.32;
+  }
+  100% {
+    clip-path: inset(0 0% 0 0);
+    letter-spacing: -0.025em;
+    opacity: 1;
+  }
+}
+
+@keyframes nibGlide {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes inkReCarve {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.portfolio {
+  margin-top: 4px;
+  color: var(--stub-ink, #141e38);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.38;
+  text-wrap: balance;
+}
+
+.stubFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--stub-rule, rgb(20 30 56 / 0.2));
+}
+
+.dossierHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(20 30 56 / 0.08);
+  color: var(--stub-ink, #141e38);
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background-color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cardBtn:hover .dossierHint,
+.cardBtn:focus-visible .dossierHint {
+  background: rgb(20 30 56 / 0.16);
+  transform: translate(2px, -1px);
+}
+
+/* ---------- 4. Chapter 01 — Founding Organising Committee ---------- */
+/* ---------- 4. Chapter 01 — Founding Organising Committee (GOLDEN) ---------- */
+:global(.site .page) .bandCommittee {
+  --bg: #eef4fa;
+  --fg: #1b2a5a;
+  --dim: #475785;
+  --line: #b3c7de;
+  --panel: #d6e5f2;
+  --acc: #963541;
+  --card-border: #c79d4b;
+  --card-inset: rgb(184 137 51 / 0.2);
+  --header-rule: rgb(138 98 28 / 0.26);
+  --folio-ink: #4f3710;
+  --sanskrit-ink: #8b2632;
+  --portrait-hover: #8b2632;
+  --bracket-color: #f7df9c;
+  --tear-color: #d6ad5c;
+  --bindu-bg: #963541;
+  --foil-glow: rgb(255 246 210 / 0.5);
+  --stub-a: #ecd08b;
+  --stub-b: #d2a44c;
+  --stub-c: #bc8a2f;
+  --stub-d: #a67421;
+  --stub-ink: #191106;
+  --stub-muted: #4a310e;
+  --stub-rule: rgb(56 36 9 / 0.24);
+  --stub-plate: url("/assets/img/manuscript-gold.webp");
+  background: linear-gradient(155deg, #f3f7fc 0%, #e4edf8 54%, #d6e4f4 100%) !important;
+}
+
+/* ---------- 5. Chapters 02–06 Distinct Palettes (SILVER Passes) ---------- */
+:global(.site .page) .bandEvents {
+  --bg: #0b1433;
+  --fg: #ffffff;
+  --dim: #b4c8e6;
+  --line: rgb(157 194 228 / 0.24);
+  --panel: rgb(255 255 255 / 0.08);
+  --acc: #9dc2e4;
+  --card-border: #9aa7ba;
+  --card-inset: rgb(100 116 139 / 0.22);
+  --header-rule: rgb(27 42 90 / 0.16);
+  --folio-ink: #1b2a5a;
+  --sanskrit-ink: #263b7a;
+  --portrait-hover: #1b2a5a;
+  --bracket-color: #e6ecf5;
+  --tear-color: #aeb9c9;
+  --bindu-bg: #263b7a;
+  --foil-glow: rgb(226 234 245 / 0.45);
+  --stub-a: #f0f4f9;
+  --stub-b: #d6dfe9;
+  --stub-c: #bfc9d7;
+  --stub-d: #a6b2c2;
+  --stub-ink: #141e38;
+  --stub-muted: #364463;
+  --stub-rule: rgb(20 30 56 / 0.2);
+  --stub-plate: url("/assets/img/manuscript-silver.webp");
+  background: linear-gradient(160deg, #09122b 0%, #101f4a 52%, #192f6b 100%) !important;
+}
+
+:global(.site .page) .bandTech {
+  --bg: #eff7fd;
+  --fg: #12244e;
+  --dim: #3d567c;
+  --line: #a9c7e2;
+  --panel: #dcecf9;
+  --acc: #263b7a;
+  --card-border: #9aa7ba;
+  --card-inset: rgb(100 116 139 / 0.22);
+  --header-rule: rgb(27 42 90 / 0.16);
+  --folio-ink: #1b2a5a;
+  --sanskrit-ink: #263b7a;
+  --portrait-hover: #1b2a5a;
+  --bracket-color: #e6ecf5;
+  --tear-color: #aeb9c9;
+  --bindu-bg: #263b7a;
+  --foil-glow: rgb(226 234 245 / 0.45);
+  --stub-a: #f0f4f9;
+  --stub-b: #d6dfe9;
+  --stub-c: #bfc9d7;
+  --stub-d: #a6b2c2;
+  --stub-ink: #141e38;
+  --stub-muted: #364463;
+  --stub-rule: rgb(20 30 56 / 0.2);
+  --stub-plate: url("/assets/img/manuscript-silver.webp");
+  background: linear-gradient(155deg, #f4fafe 0%, #e5f1fb 55%, #d5e7f7 100%) !important;
+}
+
+:global(.site .page) .bandSponsorship {
+  --bg: #0e1a3c;
+  --fg: #ffffff;
+  --dim: #b8cae4;
+  --line: rgb(181 204 230 / 0.24);
+  --panel: rgb(255 255 255 / 0.08);
+  --acc: #9dc2e4;
+  --card-border: #9aa7ba;
+  --card-inset: rgb(100 116 139 / 0.22);
+  --header-rule: rgb(27 42 90 / 0.16);
+  --folio-ink: #1b2a5a;
+  --sanskrit-ink: #263b7a;
+  --portrait-hover: #1b2a5a;
+  --bracket-color: #e6ecf5;
+  --tear-color: #aeb9c9;
+  --bindu-bg: #263b7a;
+  --foil-glow: rgb(226 234 245 / 0.45);
+  --stub-a: #f0f4f9;
+  --stub-b: #d6dfe9;
+  --stub-c: #bfc9d7;
+  --stub-d: #a6b2c2;
+  --stub-ink: #141e38;
+  --stub-muted: #364463;
+  --stub-rule: rgb(20 30 56 / 0.2);
+  --stub-plate: url("/assets/img/manuscript-silver.webp");
+  background: linear-gradient(160deg, #0c1633 0%, #162754 55%, #203770 100%) !important;
+}
+
+:global(.site .page) .bandDecor {
+  --bg: #f1f0fa;
+  --fg: #1f2454;
+  --dim: #4d5182;
+  --line: #c0c2e2;
+  --panel: #e3e4f5;
+  --acc: #963541;
+  --card-border: #9aa7ba;
+  --card-inset: rgb(100 116 139 / 0.22);
+  --header-rule: rgb(27 42 90 / 0.16);
+  --folio-ink: #1b2a5a;
+  --sanskrit-ink: #263b7a;
+  --portrait-hover: #1b2a5a;
+  --bracket-color: #e6ecf5;
+  --tear-color: #aeb9c9;
+  --bindu-bg: #263b7a;
+  --foil-glow: rgb(226 234 245 / 0.45);
+  --stub-a: #f0f4f9;
+  --stub-b: #d6dfe9;
+  --stub-c: #bfc9d7;
+  --stub-d: #a6b2c2;
+  --stub-ink: #141e38;
+  --stub-muted: #364463;
+  --stub-rule: rgb(20 30 56 / 0.2);
+  --stub-plate: url("/assets/img/manuscript-silver.webp");
+  background: linear-gradient(155deg, #f6f5fc 0%, #eae9f7 54%, #dedff4 100%) !important;
+}
+
+:global(.site .page) .bandVolunteers {
+  --bg: #091c30;
+  --fg: #ffffff;
+  --dim: #b4d4e6;
+  --line: rgb(157 194 228 / 0.24);
+  --panel: rgb(255 255 255 / 0.08);
+  --acc: #9dc2e4;
+  --card-border: #9aa7ba;
+  --card-inset: rgb(100 116 139 / 0.22);
+  --header-rule: rgb(27 42 90 / 0.16);
+  --folio-ink: #1b2a5a;
+  --sanskrit-ink: #263b7a;
+  --portrait-hover: #1b2a5a;
+  --bracket-color: #e6ecf5;
+  --tear-color: #aeb9c9;
+  --bindu-bg: #263b7a;
+  --foil-glow: rgb(226 234 245 / 0.45);
+  --stub-a: #f0f4f9;
+  --stub-b: #d6dfe9;
+  --stub-c: #bfc9d7;
+  --stub-d: #a6b2c2;
+  --stub-ink: #141e38;
+  --stub-muted: #364463;
+  --stub-rule: rgb(20 30 56 / 0.2);
+  --stub-plate: url("/assets/img/manuscript-silver.webp");
+  background: linear-gradient(160deg, #081a2c 0%, #0f2c47 52%, #173f5e 100%) !important;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s5) 20px;
+  margin-top: var(--s6);
+}
+
+.gridTwo {
+  grid-template-columns: repeat(2, minmax(0, 300px));
+  justify-content: center;
+}
+
+.gridThree {
+  grid-template-columns: repeat(3, minmax(0, 300px));
+  justify-content: center;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 6. Shared-Element Profile Modal ---------- */
+.dialog {
+  width: min(860px, 100% - 32px);
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 28px 80px rgb(5 10 30 / 0.55);
+}
+
+.dialog::backdrop {
+  background: rgb(6 11 32 / 0.84);
+  backdrop-filter: blur(6px);
+}
+
+.dialogBody {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+}
+
+.dialogPortrait {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--panel);
+  overflow: hidden;
+  will-change: transform;
+}
+
+.dialogImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dialogContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(24px, 3.5vw, 40px);
+}
+
+.dialogTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialogSquad {
+  color: var(--acc);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dialogClose {
+  height: 36px;
+  padding-inline: 14px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--fg);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dialogClose:hover {
+  border-color: var(--acc);
+}
+
+.dialogInfo {
+  margin-block: var(--s4);
+}
+
+.dialogTitle {
+  margin-top: 8px;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.dialogPortfolio {
+  margin-top: 12px;
+  color: var(--dim);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.dialogNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.dialogNavBtns {
+  display: flex;
+  gap: 8px;
+}
+
+.dialogNavBtn {
+  height: 38px;
+  padding-inline: 14px;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--fg);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dialogNavBtn:hover {
+  border-color: var(--acc);
+  background: var(--panel);
+}
+
+.dialogCounter {
+  color: var(--dim);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Responsive (No pinning on mobile) ---------- */
+@media (max-width: 960px) {
+  .grid,
+  .gridTwo,
+  .gridThree {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s4) 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .dialog {
+    width: calc(100% - 24px);
+    max-height: 90svh;
+    overflow-y: auto;
+  }
+
+  .dialogBody {
+    grid-template-columns: 1fr;
+  }
+
+  .dialogPortrait {
+    max-height: 44svh;
+  }
+
+  .dialogContent {
+    padding: 18px 18px 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .chapterNavWrap {
+    top: 64px;
+  }
+
+  .chapterNav {
+    justify-content: flex-start;
+    gap: 4px;
+    padding-block: 8px;
+  }
+
+  .chapterPill {
+    padding: 6px 11px;
+    font-size: 0.8125rem;
+  }
+
+  .grid,
+  .gridTwo,
+  .gridThree {
+    gap: var(--s3) 12px;
+  }
+
+  .passCard {
+    --notch: 8px;
+  }
+
+  .passTop {
+    padding: 8px 8px 10px;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .passDivider {
+    margin-inline: 10px;
+  }
+
+  .passStub {
+    flex: 1;
+    height: auto;
+    min-height: 118px;
+    padding: 16px 11px 12px;
+    gap: 3px;
+  }
+
+  .role {
+    font-size: 0.5625rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .carvedWrap {
+    padding-bottom: 6px;
+  }
+
+  .name {
+    font-size: clamp(0.92rem, 3.9vw, 1.0625rem);
+    line-height: 1.12;
+  }
+
+  .portfolio {
+    margin-top: 2px;
+    font-size: 0.6875rem;
+    line-height: 1.32;
+  }
+}
+
+@media (max-width: 390px) {
+  .grid,
+  .gridTwo,
+  .gridThree {
+    gap: 12px 10px;
+  }
+
+  .passStub {
+    min-height: 112px;
+    padding: 14px 10px 10px;
+  }
+
+  .name {
+    font-size: 0.9rem;
+  }
+
+  .portfolio {
+    font-size: 0.65rem;
+  }
+}
+
+@media (hover: none) {
+  .cardBtn {
+    perspective: none;
+  }
+
+  .cardBtn:hover .passCard {
+    transform: none;
+    filter: drop-shadow(0 14px 26px rgb(9 18 43 / 0.14));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .img,
+  .portrait,
+  .passCard,
+  .role,
+  .name {
+    transition: none;
+  }
+
+  .cardBtn:hover .name,
+  .cardBtn:focus-visible .name,
+  .cardBtn:hover .inkNib,
+  .cardBtn:focus-visible .inkNib,
+  .cardBtn:hover .inkStrokeSvg path,
+  .cardBtn:focus-visible .inkStrokeSvg path {
+    animation: none;
+  }
+
+  .img {
+    filter: none;
+  }
+}
