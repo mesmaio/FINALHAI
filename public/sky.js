@@ -122,7 +122,7 @@
 precision highp float; precision highp sampler2D;
 in vec2 uv; layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
 uniform sampler2D tMask,tSky,tGlow,tS0,tS1,tM0,tM1,tDome,tNight,tMoon;
-uniform vec2 size; uniform float f,cx,yh,part,sf,mf,veil,vivid,stars,haze,calm,ramp,cap,spin,ready,noon;
+uniform vec2 size; uniform float f,cx,yh,part,sf,mf,veil,vivid,stars,haze,calm,ramp,cap,spin,ready,noon,deep;
 uniform vec3 sunD,moonD,sun,amb,glow,moon,halo,disc,base,top; uniform float edge,soft,quiet;
 vec3 dec(vec3 t){vec3 y=pow(t,vec3(2.2));return y/max(vec3(1.0)-y,vec3(.004));}
 vec3 look(sampler2D t,vec3 d,vec3 s){float el=degrees(asin(clamp(d.y,0.,1.)));vec2 a=normalize(d.xz+1e-6),b=normalize(s.xz+1e-6);float az=acos(clamp(dot(a,b),-1.,1.))/3.14159265;vec2 q=vec2(pow(az,1./1.5)*47.,sqrt(el/90.)*39.);return texture(t,(q+.5)/vec2(48.,40.)).rgb;}
@@ -140,7 +140,7 @@ void main(){
  vec3 col=vec3(0);
  if(in_){ vec3 S=mix(dec(textureGrad(tS0,q,gx,gy).rgb),dec(textureGrad(tS1,q,gx,gy).rgb),sf),N=mix(dec(textureGrad(tM0,q,gx,gy).rgb),dec(textureGrad(tM1,q,gx,gy).rgb),mf);
   vec3 nl=N*moon; nl=mix(nl,vec3(dot(nl,vec3(.25,.6,.15)))*vec3(.9,1.,1.14),.62); vec3 lit=(1.+.24*noon)*(S*sun+nl+dec(textureGrad(tSky,q,gx,gy).rgb)*amb+dec(textureGrad(tGlow,q,gx,gy).rgb)*glow)/max(mk.r,.08); vec3 hd=normalize(vec3(d.x,max(d.y,.0)*.5+.055,d.z)); vec3 far=(look(tDome,hd,sunD)+look(tNight,hd,moonD))*mix(vec3(.56,.47,.66),vec3(.43,.53,.70),noon)+base;
-  float dist=(exp2(mk.b*8.)-1.)*50.; float hz=(1.-exp(-max(0.,dist-90.)/haze))*mix(1.,.80,smoothstep(700.,2000.,dist)); col=lit*quiet*(1.-hz)+far*hz;
+  float dist=(exp2(mk.b*8.)-1.)*50.; float hz=(1.-exp(-max(0.,dist-90.)/haze))*mix(1.,deep,smoothstep(900.,2600.,dist)); col=lit*quiet*(1.-hz)+far*hz;
  }
  vec3 sp=vec3(sunD.xy/max(-sunD.z,.01)*f,0.); vec2 su=vec2(sp.x+.5-cx,1.-(sp.y+yh)/part); float vis=sunD.z<0.&&ready>0.&&su.y>0.&&su.x<1.&&su.x>0.?1.-.86*smoothstep(.1,.9,textureLod(tMask,clamp(su,0.,1.),4.5).r):1.;
  vec3 bl=disc/26.*(.55*exp(-as_*as_/3.2)+.16*exp(-as_/3.6)+.035*exp(-as_/11.)); bg+=bl*mix(.55,1.,vis)*1.5; col+=bl*veil*vis*1.5;
@@ -242,7 +242,7 @@ void main(){ float a=0.;vec3 c=vec3(0);
       NAMES.forEach((n, i) => { gl.activeTexture(gl.TEXTURE0 + i); let t = n === "tDome" ? domes[0] : n === "tNight" ? domes[1] : black;
         if (list[n]) { t = store.get(list[n])?.tex; if (!t) { t = black; if (n !== "tMoon") ready = 0; } }
         gl.bindTexture(gl.TEXTURE_2D, t); });
-      const { one, two, three } = calmly; two("size", w, h); one("f", v.f); one("cx", v.cx); one("yh", v.yh); one("part", v.part); one("sf", a[2]); one("mf", b[2]); one("veil", L.veil); one("vivid", vivid(L)); one("noon", 0.9 * step(12, 34, L.alt)); one("stars", L.stars); one("haze", L.haze); one("ready", ready); one("quiet", mix(1.0, 0.96, step(4, 20, L.alt)));
+      const { one, two, three } = calmly; two("size", w, h); one("f", v.f); one("cx", v.cx); one("yh", v.yh); one("part", v.part); one("sf", a[2]); one("mf", b[2]); one("veil", L.veil); one("vivid", vivid(L)); one("noon", 0.9 * step(12, 34, L.alt)); one("stars", L.stars); one("haze", L.haze); one("deep", mix(0.5, 0.38, step(-1, 5, L.alt)) + 0.07 * step(12, 34, L.alt)); one("ready", ready); one("quiet", mix(1.0, 0.96, step(4, 20, L.alt)));
       one("calm", calm.y); one("ramp", calm.ramp); one("cap", CAP + 0.022); one("spin", L.hour * 15 * RAD); one("edge", calm.edge ?? h / w); one("soft", calm.soft ?? 0.38 * h / w); three("top", topColour(L));
       three("sunD", aim(L.glowAz, L.alt)); three("moonD", aim(L.mAz, L.mAlt)); three("sun", L.sun); three("amb", L.amb); three("glow", L.glow); three("moon", L.moon); three("disc", L.disc); three("halo", L.halo); three("base", [0.0035, 0.0055, 0.0125].map((x) => x * step(0, -9, L.real)));
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);

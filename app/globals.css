@@ -180,13 +180,12 @@ mark{display:inline-block;padding:0 .14em .08em;line-height:1;margin-inline:-.04
 .cards>:nth-child(4n+1),.cards>:nth-child(4n){margin-top:var(--step)}
 .people>:nth-child(odd){margin-top:var(--step)}
 .card-top{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;aspect-ratio:18/27;overflow:hidden;container-type:inline-size}
-.card-top::before{content:"";grid-area:1/1;background:#50678f}
+.card-top::before{content:"";grid-area:1/1;background:var(--panel)}
 .card-top>.poster{grid-area:1/1;width:100%}
 .card-top>img{grid-area:1/1;width:100%;height:100%;object-fit:cover;object-position:top}
-/* Photos take the page\2019s blue; real colour on hover */
-.card-top,.gallery figure{isolation:isolate}
-.gallery figure{background:#50678f}
-.card-top>img,.gallery img{filter:contrast(1.08) brightness(1.06);mix-blend-mode:luminosity}
+/* Agenda and campus photos are greyscale, and turn to full colour under the mouse. Phones and tablets have no hover, so
+   they always show the plain photo: see the hover rules further down */
+.gallery figure{background:var(--panel)}
 .card-title{grid-area:2/1;padding:18px 0 12px}
 .card h3{font-size:clamp(1.375rem,8.6cqi,1.875rem);line-height:1.05;letter-spacing:-.035em}
 .card h3 em{display:block;margin:0 0 .06em -.03em;color:var(--acc);font:italic 400 clamp(3.5rem,25cqi,6rem)/.84 var(--serif);letter-spacing:-.04em}
@@ -393,6 +392,10 @@ main:focus{outline:none}
 .page>.section:last-of-type{--d:calc(clamp(120px,16vw,240px)*(1 - var(--k,1)));isolation:isolate;padding-bottom:calc(var(--s7)*var(--k,1) + var(--s6)*(1 - var(--k,1)) + var(--d))}
 .page>.section:last-of-type::after{content:"";position:absolute;inset:auto 0 -1px;z-index:-1;height:var(--d);background:var(--next);-webkit-mask:url(/assets/img/dissolve.svg) 50% 100%/auto 100% repeat-x;mask:url(/assets/img/dissolve.svg) 50% 100%/auto 100% repeat-x}
 
+@media (hover:hover) and (pointer:fine) and (min-width:701px){
+  .card .card-top>img,.gallery img{filter:grayscale(1);transition:filter .2s}
+  .card:hover .card-top>img,.gallery figure:hover img{filter:none}
+}
 @media (hover:hover){
   .btn:hover{background:var(--berry-deep)}
   .roll a:hover{background:var(--panel)}
@@ -402,7 +405,6 @@ main:focus{outline:none}
   #nav a:hover,.foot a:hover{text-decoration-color:currentColor}
   .film-row .chip:hover,.film:hover .chip:first-child{background:#fff;color:var(--navy)}
   .player .chip:hover{background:var(--ice)}
-  .card:hover .card-top>img,.gallery figure:hover img{filter:none;mix-blend-mode:normal}
 }
 
 @media (max-width:1160px){
