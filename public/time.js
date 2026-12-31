@@ -9,14 +9,27 @@
   const clamp = (x, a = 0, b = 1) => min(b, max(a, x)), mix = (a, b, t) => a + (b - a) * t;
   const step = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
-  /* ---- Sunrise, noon and sunset in Pune (18.52 N, 73.86 E), in hours ---- */
+  /* ---- Sunrise, noon and sunset in Pune (18.52 N, 73.86 E), in hours. The morning is the real one. The evening keeps to
+     the clock on every date: golden hour from 5:00 to 6:30 pm, then the sunset, and the sun is gone at 7:00 pm. So at(h)
+     says how late it is for the sun when the clock says h, and everything about the light asks that ---- */
   const LAT = 18.52 * RAD;
+  /* A smooth line through these points that never turns back; outside them the clock is the sun's own */
+  const smooth = (X, Y) => {
+    const n = X.length - 1, d = X.slice(1).map((x, i) => (Y[i + 1] - Y[i]) / (x - X[i])), m = X.map((_, i) => i % n ? 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]) : 1);
+    return (x) => {
+      if (x <= X[0] || x >= X[n]) return x; let i = 0; while (X[i + 1] < x) i++; const w = X[i + 1] - X[i], t = (x - X[i]) / w, u = 1 - t;
+      return Y[i] * u * u * (1 + 2 * t) + Y[i + 1] * t * t * (3 - 2 * t) + w * t * u * (m[i] * u - m[i + 1] * t);
+    };
+  };
   const sunDay = (date) => {
     const n = floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(date.getFullYear(), 0, 0)) / 864e5);
     const b = 2 * PI * (n - 81) / 364.6, eot = 9.87 * sin(2 * b) - 7.53 * cos(b) - 1.5 * sin(b);
     const dec = -23.44 * RAD * cos(2 * PI * (n + 10) / 365.24), noon = 12 + 5.5 - 73.86 / 15 - eot / 60;
     const half = acos((sin(-0.833 * RAD) - sin(LAT) * sin(dec)) / (cos(LAT) * cos(dec))) / RAD / 15;
-    return { noon, rise: noon - half, set: noon + half, alt: (h) => asin(sin(LAT) * sin(dec) + cos(LAT) * cos(dec) * cos((h - noon) * 15 * RAD)) / RAD + 0.833 };
+    const set = noon + half, low = (deg) => set - asin(deg / 62) / PI * 2 * half; // when the sun in the picture is this low (sky.js has it at 62 degrees at noon)
+    const at = smooth([noon, 17, 17.5, 18, 18.5, 19, 19.75, 23], [noon, low(9.5), low(6.5), low(4.4), low(2.6), set, set + 0.65, 23]);
+    const high = (h) => asin(sin(LAT) * sin(dec) + cos(LAT) * cos(dec) * cos((h - noon) * 15 * RAD)) / RAD + 0.833;
+    return { noon, rise: noon - half, set, at, alt: (h) => high(at(h)) };
   };
   const day = sunDay(new Date());
 
@@ -79,6 +92,7 @@
   /* ---- The sky's own colours until sky.js has worked them out: [hours from sunrise or sunset, top, lower] ---- */
   const TABLE = /*sky*/[[[-6,"#09173a","#1b2f51"],[-4,"#091739","#1b2e50"],[-2.2,"#091738","#1b2e4f"],[-1.4,"#091738","#1b2e4f"],[-1.1,"#091738","#1b2e4e"],[-0.9,"#071330","#162644"],[-0.75,"#050b21","#151a31"],[-0.6,"#040d2a","#2d2844"],[-0.45,"#0c1333","#4f3c4e"],[-0.3,"#192855","#6c596c"],[-0.15,"#2f3457","#7e6768"],[0,"#343759","#7b6c6a"],[0.15,"#243559","#656b6d"],[0.3,"#17345e","#576975"],[0.5,"#0e3465","#4e687e"],[0.75,"#0a3367","#456482"],[1,"#0d3163","#3f5f82"],[1.5,"#103368","#42678d"],[2.2,"#15427f","#4f79a2"],[3.2,"#1c5091","#5b89b1"],[5.6,"#1f5495","#5d8bb4"]],[[-5.6,"#1f5495","#5d8bb4"],[-3.2,"#1c5091","#5b89b1"],[-2.2,"#15427f","#4f79a2"],[-1.5,"#103368","#42678d"],[-1,"#0d3163","#3f5f82"],[-0.75,"#0a3367","#456482"],[-0.5,"#0e3465","#4e687e"],[-0.3,"#17345e","#576975"],[-0.15,"#243559","#656b6d"],[0,"#343759","#7b6c6a"],[0.15,"#2f3457","#7e6768"],[0.3,"#192855","#6c596c"],[0.45,"#0c1333","#4f3c4e"],[0.6,"#040d2a","#2d2844"],[0.75,"#050b21","#151a31"],[0.9,"#071330","#162644"],[1.1,"#091738","#1b2e4e"],[1.4,"#091738","#1b2e4f"],[2.2,"#091738","#1b2e4f"],[4,"#091739","#1b2e50"],[7,"#09173a","#1b2f51"]]]/*sky*/;
   const early = (h) => {
+    h = day.at(h);
     const side = abs(h - day.rise) < abs(h - day.set) || h < 3 ? 0 : 1, x = side ? h - day.set : day.rise - h > 12 ? h + 24 - day.rise : h - day.rise, list = TABLE[side]; if (!list) return ["#0e2a63", "#2f5f9e"];
     let i = 0; while (i < list.length - 2 && list[i + 1][0] < x) i++; const t = clamp((x - list[i][0]) / (list[i + 1][0] - list[i][0])); return [1, 2].map((k) => blend(list[i][k], list[i + 1][k], t));
   };
@@ -89,11 +103,11 @@
   const wrap = (h) => ((h % 24) + 24) % 24, watchers = [];
   const now = { hour: 0, parts: {}, top: "#0e2a63" };
   let shift = 0, keep = -1;
-  const period = (h) => h >= day.rise - 1 && h < day.rise + 1 ? "dawn" : h >= day.rise + 1 && h < day.set - 1 ? "day" : h >= day.set - 1 && h < day.set + 0.7 ? "evening" : "night";
-  const NAMED = { dawn: day.rise + 0.2, day: 11, evening: day.set - 0.2, night: 23 };
+  const period = (h) => h >= day.rise - 1 && h < day.rise + 1 ? "dawn" : h >= day.rise + 1 && h < 17 ? "day" : h >= 17 && h < 19.7 ? "evening" : "night";
+  const NAMED = { dawn: day.rise + 0.2, day: 11, evening: 18, night: 23 };
 
   const show = (h) => {
-    h = wrap(h); const alt = day.alt(h), toMix = 1 - step(4, 16, alt), toDark = step(-1, -7.5, alt);
+    h = wrap(h); const alt = day.alt(h), toMix = h > day.noon ? step(16.75, 18, h) : 1 - step(4, 16, alt), toDark = step(-1, -7.5, alt);
     now.hour = h; now.alt = alt; now.period = period(h); now.night = toDark;
     [now.top, now.low] = now.sky ? now.sky(h) : early(h);
     for (const id in { ...PARTS, ...PAGE }) now.parts[id] = part(id, toMix, toDark);
