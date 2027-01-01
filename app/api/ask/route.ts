@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { getEvents, type TakshEvent } from "@/lib/events";
 import { parseAsk, PROMPTS, writtenAnswer, type Line } from "@/lib/guide";
+import LINES from "@/lib/acharya-lines.json";
 import { FAQ, PARTNERS, PAST_SPEAKERS } from "@/lib/taksh-data";
 
 const MODEL = "gemini-3.5-flash-lite";
@@ -63,7 +64,11 @@ export async function POST(request: Request) {
   if (!ask) return new Response(null, { status: 400 });
 
   const question = ask.lines.at(-1)!.text, events = await getEvents().catch(() => []);
-  const written = () => writtenAnswer(question, events);
+  const written = () => {
+    const plain = writtenAnswer(question, events);
+    // The way he says it. When an event's facts change, the plain answer has no match, so he never says old ones
+    return LINES.find((line) => line.plain === plain)?.text ?? plain;
+  };
   if (!KEY || PROMPTS.includes(question)) return Response.json({ answer: written() });
   // Google does not allow Gemini for people under 18, and Karobaar is open to schools
   if (!ask.adult) return Response.json({ answer: written(), offer: true });

@@ -6,9 +6,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GREETING, MAX_QUESTION, PROMPTS, type Line } from "@/lib/guide";
 import type { startAcharya } from "./acharya-scene";
+import { mute, prepare, unlock, type Voice } from "./acharya-voice";
 import { motion } from "./motion";
 
-const OFFLINE = "I cannot answer right now. Please try again in a moment, or write to taksh@shark-sphere.com.";
+const OFFLINE = "Maaf kijiye, abhi main jawaab nahi de pa raha. Thodi der mein phir try kijiye, ya taksh@shark-sphere.com par likh dijiye.";
 const NAMES: Record<string, string> = {
   "/register": "Register", "/events": "Events", "/sponsors": "Sponsors", "/#agenda": "Agenda", "/#faq": "FAQ", "/#past-speakers": "Past speakers",
 };
@@ -19,7 +20,7 @@ function Words({ text }: { text: string }) {
   return text.split(PLACES).map((part, i) => {
     if (i % 2 === 0) return part;
     if (part.includes("@")) return <a key={i} href={`mailto:${part}`}>{part}</a>;
-    return <Link key={i} href={part}>{NAMES[part] ?? "the event page"}</Link>;
+    return <Link key={i} href={part}>{NAMES[part] ?? `${part[8].toUpperCase()}${part.slice(9).replaceAll("-", " ")} page`}</Link>;
   });
 }
 
@@ -30,6 +31,7 @@ function Panel({ onClose }: { onClose: () => void }) {
   const [offer, setOffer] = useState(false);
   const [draft, setDraft] = useState("");
   const [view, setView] = useState("");
+  const [sound, setSound] = useState(() => { try { return localStorage.getItem("taksh-voice") !== "off"; } catch { return true; } });
   const adult = useRef(false);
   const canvas = useRef<HTMLCanvasElement>(null), field = useRef<HTMLInputElement>(null), log = useRef<HTMLDivElement>(null);
   const figure = useRef<ReturnType<typeof startAcharya>>(undefined);
@@ -50,31 +52,36 @@ function Panel({ onClose }: { onClose: () => void }) {
     return () => { ends.abort(); figure.current = undefined; removeEventListener("keydown", close); };
   }, [onClose]);
 
-  // He says the last answer letter by letter, and his mouth follows the vowels
+  // Before the effect below, which starts his voice
+  useEffect(() => { mute(!sound); }, [sound]);
+
+  // He says the last answer, and the text and his mouth follow his voice. Without a voice, the mouth follows the vowels
   useEffect(() => {
     if (last.who !== "guide") return;
-    const { text } = last, first = lines.length === 1;
-    if (!matchMedia(motion).matches) {
-      const now = requestAnimationFrame(() => setShown(text.length));
-      return () => cancelAnimationFrame(now);
-    }
-    let raf = 0, begun = 0, mouth = 0;
-    const lead = first ? 1700 : 120, mood = PLACES.test(text) ? "point" : "talk"; // he walks in before he greets
+    const { text } = last, first = lines.length === 1, moves = matchMedia(motion).matches, ends = new AbortController();
+    const mood = PLACES.test(text) ? "point" : "talk";
+    let raf = 0, rest = 0, begun = 0, mouth = 0, voice: Voice | null = null;
     const frame = (now: number) => {
       begun ||= now;
-      const n = Math.max(0, Math.min(text.length, Math.floor((now - begun - lead) / 24)));
+      const n = Math.max(0, Math.min(text.length, voice ? voice.at() : Math.floor((now - begun) / 24)));
       if (n) {
         figure.current?.mood(first ? "wave" : mood);
-        mouth += ((/[aeiou]/i.test(text[n - 1]) ? 1 : /[\s.,?]/.test(text[n - 1]) ? 0 : .35) - mouth) * .4;
+        if (voice) mouth = voice.open();
+        else mouth += ((/[aeiou]/i.test(text[n - 1]) ? 1 : /[\s.,?]/.test(text[n - 1]) ? 0 : .35) - mouth) * .4;
         figure.current?.speak(mouth);
         setShown((was) => Math.max(was, n));
       }
       if (n < text.length) raf = requestAnimationFrame(frame);
       else { figure.current?.speak(0); rest = window.setTimeout(() => figure.current?.mood("idle"), 900); }
     };
-    let rest = 0;
-    raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); clearTimeout(rest); figure.current?.speak(0); };
+    if (!moves) raf = requestAnimationFrame(() => setShown(text.length));
+    // He walks in before he greets
+    Promise.all([prepare(text, ends.signal), new Promise((done) => setTimeout(done, moves ? first ? 1700 : 120 : 0))]).then(([start]) => {
+      if (ends.signal.aborted) return;
+      voice = start();
+      if (moves) raf = requestAnimationFrame(frame);
+    });
+    return () => { ends.abort(); voice?.stop(); cancelAnimationFrame(raf); clearTimeout(rest); figure.current?.speak(0); };
   }, [last, lines.length]);
 
   useEffect(() => { log.current!.scrollTop = log.current!.scrollHeight; }, [lines, shown, busy, offer]);
@@ -82,6 +89,7 @@ function Panel({ onClose }: { onClose: () => void }) {
   async function ask(text: string, again = false) {
     const question = text.trim();
     if (!question || busy) return;
+    unlock();
     const next: Line[] = again ? lines.slice(0, -1) : [...lines, { who: "you", text: question }];
     setLines(next); setDraft(""); setOffer(false); setBusy(true); setShown(0);
     figure.current?.mood("think");
@@ -101,6 +109,11 @@ function Panel({ onClose }: { onClose: () => void }) {
     setLines([...next, { who: "guide", text: answer }]);
   }
   const submit = (e: FormEvent) => { e.preventDefault(); ask(draft); };
+  const toggle = () => {
+    unlock();
+    setSound(!sound);
+    try { localStorage.setItem("taksh-voice", sound ? "off" : "on"); } catch { /* storage is off */ }
+  };
   const goLive = () => {
     adult.current = true;
     try { localStorage.setItem("taksh-adult", "yes"); } catch { /* storage is off */ }
@@ -119,6 +132,13 @@ function Panel({ onClose }: { onClose: () => void }) {
             <h2>The Acharya</h2>
             <p>Your guide to TAKSH ’27</p>
           </div>
+          <button className="guide-sound" type="button" aria-pressed={sound} onClick={toggle}>
+            <span className="sr">Voice</span>
+            <svg viewBox="0 0 12 10" width="24" height="20" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
+              <path d="M0 3h2V2h1V1h1V0h1v10H4V9H3V8H2V7H0z" />
+              <path d={sound ? "M7 3h1v4H7zM9 1h1v1h1v6h-1v1H9V8h1V2H9z" : "M7 3h1v1h1v1h1V4h1V3h1v1h-1v1h-1v1h1v1h1v1h-1V7h-1V6H9v1H8v1H7V7h1V6h1V5H8V4H7z"} />
+            </svg>
+          </button>
           <button className="guide-close" type="button" onClick={onClose}><span className="sr">Close</span></button>
         </header>
         <div className="guide-log" ref={log} tabIndex={0} role="group" aria-label="Conversation" onClick={() => talking && setShown(last.text.length)}>
@@ -173,7 +193,7 @@ export function Guide() {
       {open
         ? <Panel onClose={close} />
         : (
-          <button ref={button} className={`guide-open${small ? " small" : ""}`} type="button" onClick={() => setOpen(true)} onPointerEnter={() => { import("./acharya-scene").catch(() => {}); }}>
+          <button ref={button} className={`guide-open${small ? " small" : ""}`} type="button" onClick={() => { unlock(); setOpen(true); }} onPointerEnter={() => { import("./acharya-scene").catch(() => {}); }}>
             <Image src="/assets/3d/acharya-face.webp" width={144} height={144} alt="" unoptimized />
             <span>Ask the Acharya</span>
           </button>

@@ -1,0 +1,122 @@
+[
+ {
+  "plain": "Namaste! Main Acharya hoon, aur TAKSH mein aapka guide. Toh bataiye, kya jaanna hai? Summit ke baare mein, Karobaar, dates, prizes... kuch bhi poochhiye.",
+  "text": "Namaste! Main Acharya hoon, aur TAKSH mein aapka guide. Toh bataiye, kya jaanna hai? Summit ke baare mein, Karobaar, dates, prizes... kuch bhi poochhiye.",
+  "say": "नमस्ते! मैं आचार्य हूँ, और तक्ष में आपका guide. तो बताइए, क्या जानना है? Summit के बारे में, कारोबार, dates, prizes... कुछ भी पूछिए।"
+ },
+ {
+  "plain": "I am the Acharya, a guide inspired by the teachers of old Takshashila. I answer questions about TAKSH ’27.",
+  "text": "Main Acharya hoon, purane Takshashila ke teachers se inspired ek guide. TAKSH ’27 ke baare mein jo bhi sawaal ho, mujhse poochh lijiye.",
+  "say": "मैं आचार्य हूँ, पुराने तक्षशिला के teachers से inspired एक guide. तक्ष twenty-seven के बारे में जो भी सवाल हो, मुझसे पूछ लीजिए।"
+ },
+ {
+  "plain": "TAKSH ’27 is the flagship E-Summit of Newton School of Technology, Pune, by Shark Sphere. It brings student innovators, startup founders and industry leaders together for one day: Friday, 29 January 2027.",
+  "text": "TAKSH ’27, Newton School of Technology, Pune ka flagship E-Summit hai, Shark Sphere ki taraf se. Ek hi din mein student innovators, startup founders aur industry leaders, sab ek saath! Date yaad rakhiye: Friday, 29 January 2027.",
+  "say": "तक्ष twenty-seven, Newton School of Technology, पुणे का flagship E-Summit है, Shark Sphere की तरफ़ से। एक ही दिन में student innovators, startup founders और industry leaders, सब एक साथ! Date याद रखिए: Friday, twenty-nine January, twenty twenty-seven."
+ },
+ {
+  "plain": "TAKSH ’27 is on Friday, 29 January 2027, at Newton School of Technology, Pune.",
+  "text": "TAKSH ’27, Friday, 29 January 2027 ko hai, Newton School of Technology, Pune mein. Aap aa rahe hain na?",
+  "say": "तक्ष twenty-seven, Friday, twenty-nine January, twenty twenty-seven को है, Newton School of Technology, पुणे में। आप आ रहे हैं ना?"
+ },
+ {
+  "plain": "The timed programme for 29 January is coming soon. The plan so far is at /#agenda.",
+  "text": "29 January ka poora time-table jald hi aayega. Abhi tak ka plan yahan dekh lijiye: /#agenda.",
+  "say": "Twenty-nine January का पूरा time-table जल्द ही आएगा। अभी तक का plan यहाँ देख लीजिए, agenda में।"
+ },
+ {
+  "plain": "University students, aspiring founders, early-stage startup teams, mentors and investors from across India can attend.",
+  "text": "Poore India se university students, aspiring founders, early-stage startup teams, mentors aur investors, sab aa sakte hain.",
+  "say": "पूरे India से university students, aspiring founders, early-stage startup teams, mentors और investors, सब आ सकते हैं।"
+ },
+ {
+  "plain": "Finalists will be sent guidance on places to stay near campus once results are out. The details are still to be confirmed.",
+  "text": "Results aane ke baad, finalists ko campus ke paas rehne ki jagahon ki jaankari bheji jaayegi. Baaki details abhi confirm honi hain.",
+  "say": "Results आने के बाद, finalists को campus के पास रहने की जगहों की जानकारी भेजी जाएगी। बाक़ी details अभी confirm होनी हैं।"
+ },
+ {
+  "plain": "The 2027 speakers are not announced yet. You can see who has taught our builders before at /#past-speakers.",
+  "text": "2027 ke speakers abhi announce nahi hue hain. Tab tak dekhiye, pehle humare builders ko kis kis ne sikhaya hai: /#past-speakers.",
+  "say": "Twenty twenty-seven के speakers अभी announce नहीं हुए हैं। तब तक देखिए, पहले हमारे builders को किस किस ने सिखाया है, past speakers में।"
+ },
+ {
+  "plain": "We would be glad to have you. The sponsorship contacts are at /sponsors, or write to taksh@shark-sphere.com.",
+  "text": "Arre waah, aapka swagat hai! Sponsorship ke contacts /sponsors page par mil jaayenge. Ya phir taksh@shark-sphere.com par likh dijiye.",
+  "say": "अरे वाह, आपका स्वागत है! Sponsorship के contacts sponsors page पर मिल जाएँगे। या फिर तक्ष at shark sphere dot com पर लिख दीजिए।"
+ },
+ {
+  "plain": "Write to our team at taksh@shark-sphere.com.",
+  "text": "Humari team ko taksh@shark-sphere.com par likh dijiye, woh aapki madad karegi.",
+  "say": "हमारी team को तक्ष at shark sphere dot com पर लिख दीजिए, वो आपकी मदद करेगी।"
+ },
+ {
+  "plain": "Registration for Karobaar: The CEO Challenge is on Unstop. The link opens soon at /register. The rules are at /events/karobaar.",
+  "text": "Karobaar ka registration Unstop par hoga. Link jald hi /register page par khulega. Aur haan, rules pehle padh lijiye: /events/karobaar.",
+  "say": "कारोबार का registration Unstop पर होगा। Link जल्द ही register page पर खुलेगा। और हाँ, rules पहले पढ़ लीजिए, कारोबार page पर।"
+ },
+ {
+  "plain": "For Karobaar: The CEO Challenge: Teams of 1–5 · ₹399 per team · Hybrid",
+  "text": "Karobaar mein team hoti hai 1 se 5 logon ki, aur fee hai ₹399 per team. Event hybrid hai.",
+  "say": "कारोबार में team होती है एक से पाँच लोगों की, और fee है तीन सौ निन्यानवे रुपये per team. Event hybrid है।"
+ },
+ {
+  "plain": "Karobaar: The CEO Challenge: Up to ₹50,000. Winners: A prize pool worth up to ₹50,000, and position certificates. Finalists: Finalist certificates for all finalists. All participants: Participation certificates.",
+  "text": "Achha, prizes! Dekhiye, Karobaar mein ₹50,000 tak ka prize pool hai. Winners ko position certificates bhi milenge, aur finalists ko finalist certificates. Aur haan, khaali haath koi nahi jaayega, har participant ko certificate milega!",
+  "say": "अच्छा, prizes! देखिए, कारोबार में पचास हज़ार रुपये तक का prize pool है। Winners को position certificates भी मिलेंगे, और finalists को finalist certificates. और हाँ, खाली हाथ कोई नहीं जाएगा, हर participant को certificate मिलेगा!"
+ },
+ {
+  "plain": "Karobaar: The CEO Challenge: Teams of 1–5 · ₹399 per team · Hybrid. Eligibility: every team member must be a current school, UG or PG student at a recognised institution. Each team names one leader as its primary contact.",
+  "text": "Karobaar mein 1 se 5 logon ki team banaiye. Fee ₹399 per team hai, aur event hybrid hai. Har member abhi kisi recognised institution mein school, UG ya PG ka student hona chahiye. Aur haan, team ka ek leader chun lijiye, wahi primary contact hoga.",
+  "say": "कारोबार में एक से पाँच लोगों की team बनाइए। Fee तीन सौ निन्यानवे रुपये per team है, और event hybrid है। हर member अभी किसी recognised institution में school, U G या P G का student होना चाहिए। और हाँ, team का एक leader चुन लीजिए, वही primary contact होगा।"
+ },
+ {
+  "plain": "Karobaar: The CEO Challenge. Round 1 closes: 17 Jan 2027, 11:59 PM IST. Finalists announced: 20 Jan 2027 · Up to 8–10 teams. Finalist confirmation and preparation: 20 Jan – 28 Jan 2027. Grand Finale: 29 Jan 2027, 09:00 AM – 05:00 PM IST (tentative) · NST Pune.",
+  "text": "Dates note kar lijiye! Karobaar ka Round 1, 17 January 2027 ko raat 11:59 baje band hoga. 20 January ko finalists announce honge, 8 se 10 teams tak. 20 se 28 January tak finalists confirm karenge aur taiyaari karenge. Aur Grand Finale hai 29 January 2027 ko, NST Pune mein, subah 9 se shaam 5 baje tak. Yeh timing abhi tentative hai.",
+  "say": "Dates note कर लीजिए! कारोबार का round one, seventeen January को रात eleven fifty-nine बजे बंद होगा। Twenty January को finalists announce होंगे, आठ से दस teams तक। Twenty से twenty-eight January तक finalists confirm करेंगे और तैयारी करेंगे। और grand finale है twenty-nine January को, N S T पुणे में, सुबह नौ से शाम पाँच बजे तक। ये timing अभी tentative है।"
+ },
+ {
+  "plain": "The flagship startup pitch competition of Taksh'27. Submit your pitch deck and video online, then pitch live to founders and investors at the finale. The full rules are at /events/karobaar.",
+  "text": "Karobaar, TAKSH ’27 ka flagship startup pitch competition hai. Pehle apna pitch deck aur video online submit kijiye. Phir finale mein founders aur investors ke saamne live pitch kijiye! Poore rules yahan hain: /events/karobaar.",
+  "say": "कारोबार, तक्ष twenty-seven का flagship startup pitch competition है। पहले अपना pitch deck और video online submit कीजिए। फिर finale में founders और investors के सामने live pitch कीजिए! पूरे rules यहाँ हैं, कारोबार page पर।"
+ },
+ {
+  "plain": "The flagship startup pitch competition of Taksh'27. Submit your pitch deck and video online, then pitch live to founders and investors at the finale. See /events/karobaar.",
+  "text": "Karobaar, TAKSH ’27 ka flagship startup pitch competition hai. Pehle apna pitch deck aur video online submit kijiye. Phir finale mein founders aur investors ke saamne live pitch kijiye! Baaki sab yahan hai: /events/karobaar.",
+  "say": "कारोबार, तक्ष twenty-seven का flagship startup pitch competition है। पहले अपना pitch deck और video online submit कीजिए। फिर finale में founders और investors के सामने live pitch कीजिए! बाक़ी सब यहाँ है, कारोबार page पर।"
+ },
+ {
+  "plain": "I do not know that yet, and I will not guess. Please ask our team at taksh@shark-sphere.com, or look at /events.",
+  "text": "Hmm, yeh mujhe abhi nahi pata, aur main andaaza nahi lagaunga. Humari team se poochh lijiye, taksh@shark-sphere.com par. Ya phir /events page dekh lijiye.",
+  "say": "हम्म, ये मुझे अभी नहीं पता, और मैं अंदाज़ा नहीं लगाऊँगा। हमारी team से पूछ लीजिए, तक्ष at shark sphere dot com पर। या फिर events page देख लीजिए।"
+ },
+ {
+  "plain": "Maaf kijiye, abhi main jawaab nahi de pa raha. Thodi der mein phir try kijiye, ya taksh@shark-sphere.com par likh dijiye.",
+  "text": "Maaf kijiye, abhi main jawaab nahi de pa raha. Thodi der mein phir try kijiye, ya taksh@shark-sphere.com par likh dijiye.",
+  "say": "माफ़ कीजिए, अभी मैं जवाब नहीं दे पा रहा। थोड़ी देर में फिर try कीजिए, या तक्ष at shark sphere dot com पर लिख दीजिए।"
+ },
+ {
+  "plain": "For Karobaar: The CEO Challenge: ₹399 per team, strictly non-refundable. Covers Round 1 only.",
+  "text": "Karobaar ki fee ₹399 per team hai. Dhyaan rakhiye, yeh refund nahi hogi, aur isme sirf Round 1 cover hota hai.",
+  "say": "कारोबार की fee तीन सौ निन्यानवे रुपये per team है। ध्यान रखिए, ये refund नहीं होगी, और इसमें सिर्फ़ round one cover होता है।"
+ },
+ {
+  "plain": "Karobaar: The CEO Challenge: Up to ₹50,000.",
+  "text": "Achha, prizes! Dekhiye, Karobaar mein aap ₹50,000 tak jeet sakte hain.",
+  "say": "अच्छा, prizes! देखिए, कारोबार में आप पचास हज़ार रुपये तक जीत सकते हैं।"
+ },
+ {
+  "plain": "Karobaar: The CEO Challenge: Teams of 1–5 · ₹399 per team · Hybrid. Open to current school, UG and PG students.",
+  "text": "Karobaar mein 1 se 5 logon ki team banaiye. Fee ₹399 per team hai, aur event hybrid hai. School, UG aur PG ke current students, sab aa sakte hain.",
+  "say": "कारोबार में एक से पाँच लोगों की team बनाइए। Fee तीन सौ निन्यानवे रुपये per team है, और event hybrid है। School, U G और P G के current students, सब आ सकते हैं।"
+ },
+ {
+  "plain": "Karobaar: The CEO Challenge. Round 1 opens: 30 Dec 2026 · Online. Round 1 closes: 17 Jan 2027, 11:59 PM IST. Finalists announced: 20 Jan 2027 · Up to 8–10 teams. Grand Finale: 29 Jan 2027 · NST Pune.",
+  "text": "Dates note kar lijiye! Karobaar ka Round 1, 30 December 2026 ko online khulega, aur 17 January 2027 ko raat 11:59 baje band hoga. 20 January ko finalists announce honge, 8 se 10 teams tak. Aur Grand Finale hai 29 January 2027 ko, NST Pune mein.",
+  "say": "Dates note कर लीजिए! कारोबार का round one, thirty December को online खुलेगा, और seventeen January को रात eleven fifty-nine बजे बंद होगा। Twenty January को finalists announce होंगे, आठ से दस teams तक। और grand finale है twenty-nine January को, N S T पुणे में।"
+ },
+ {
+  "plain": "Registration for Karobaar: The CEO Challenge is on Unstop. It is open now: start at /register. The rules are at /events/karobaar.",
+  "text": "Karobaar ka registration khul chuka hai! Yahan se shuru kijiye: /register. Aur haan, rules pehle padh lijiye: /events/karobaar.",
+  "say": "कारोबार का registration खुल चुका है! यहाँ से शुरू कीजिए, register page से। और हाँ, rules पहले पढ़ लीजिए, कारोबार page पर।"
+ }
+]

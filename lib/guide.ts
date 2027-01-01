@@ -7,7 +7,7 @@ export const MAX_QUESTION = 300;
 
 export const PROMPTS = ["What is TAKSH ’27?", "How do I enter Karobaar?", "What can I win?", "When and where is it?"];
 
-export const GREETING = "Namaste. I am the Acharya, your guide to TAKSH ’27. Ask me about the summit, Karobaar, dates or prizes.";
+export const GREETING = "Namaste! Main Acharya hoon, aur TAKSH mein aapka guide. Toh bataiye, kya jaanna hai? Summit ke baare mein, Karobaar, dates, prizes... kuch bhi poochhiye.";
 
 const PLACE = "TAKSH ’27 is on Friday, 29 January 2027, at Newton School of Technology, Pune.";
 const TIMES = "The timed programme for 29 January is coming soon. The plan so far is at /#agenda.";
