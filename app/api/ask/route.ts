@@ -47,11 +47,13 @@ async function liveAnswer(lines: Line[], events: TakshEvent[]) {
       type: who === "you" ? "user_input" as const : "model_output" as const,
       content: [{ type: "text" as const, text }],
     })),
-    generation_config: { max_output_tokens: 500, thinking_level: "low" },
+    // Its thinking counts too, often 500 tokens; RULES keep the answer itself short
+    generation_config: { max_output_tokens: 2000, thinking_level: "low" },
     store: false,
   }, { timeout_ms: 9000, retries: { strategy: "none" } });
   // Blocked and cut-off answers are not "completed"
-  return result.status === "completed" ? result.output_text?.trim().slice(0, 1500) : undefined;
+  if (result.status === "completed" && result.output_text) return result.output_text.trim().slice(0, 1500);
+  console.error("Gemini gave no complete answer:", result.status, JSON.stringify(result.usage));
 }
 
 export async function POST(request: Request) {
@@ -78,7 +80,6 @@ export async function POST(request: Request) {
   try {
     const answer = await liveAnswer(ask.lines, events);
     if (answer) return Response.json({ answer, live: true });
-    console.error("Gemini gave no complete answer");
   } catch (error) {
     console.error("Gemini failed:", error instanceof Error ? error.message : error);
   }
