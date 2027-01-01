@@ -97,6 +97,20 @@
     let i = 0; while (i < list.length - 2 && list[i + 1][0] < x) i++; const t = clamp((x - list[i][0]) / (list[i + 1][0] - list[i][0])); return [1, 2].map((k) => blend(list[i][k], list[i + 1][k], t));
   };
 
+  /* ---- The lotus vine behind the home page: [hour, line on light sections, its strength, line on dark ones, its strength].
+     Moonlit blue, rose at dawn, sandstone by day, orange and gold in the evening ---- */
+  const VINE = [[0, "#0d1c4a", .2, "#cbdaf3", .26], [5, "#0d1c4a", .2, "#cbdaf3", .26], [6.6, "#c4626d", .3, "#f6b7a6", .3], [8.6, "#b8743c", .3, "#f3dfc3", .28], [16.3, "#b8743c", .3, "#f3dfc3", .28], [17.6, "#d0651f", .32, "#f7ae5c", .34], [18.6, "#c4552f", .32, "#f39a63", .32], [19.8, "#0d1c4a", .2, "#cbdaf3", .26], [24, "#0d1c4a", .2, "#cbdaf3", .26]];
+  const line = (h, dark) => { let i = 0; while (i < VINE.length - 2 && VINE[i + 1][0] <= h) i++; const a = VINE[i], b = VINE[i + 1], t = clamp((h - a[0]) / (b[0] - a[0])), k = dark ? 3 : 1; return [blend(a[k], b[k], t), mix(a[k + 1], b[k + 1], t)]; };
+  const over = (back, c, q) => "#" + [1, 3, 5].map((i) => Math.round(mix(parseInt(back.slice(i, i + 2), 16), parseInt(c.slice(i, i + 2), 16), q)).toString(16).padStart(2, "0")).join("");
+  /* The vine gives way to the words: it gets fainter until small text right on top of a line still reads */
+  const faint = ([c, q], backs, word) => { while (q > 0.06 && !backs.every((b) => contrast(word, over(b, c, q)) >= min(4.5, contrast(word, b) * 0.93))) q -= 0.02; return [c, q]; };
+  const vine = (h, backs, word, sky) => {
+    const dark = sky || lum(backs[0]) < 0.3, one = faint(line(h, dark), backs, word); if (sky || one[1] >= 0.16) return one;
+    /* No room on that side: take light lines on a light section, or dark ones on a dark section. They help the words */
+    const [c, q] = line(h, !dark), two = faint(dark ? [c, q] : [blend(c, "#ffffff", 0.38), q * 1.45], backs, word); return two[1] > one[1] ? two : one;
+  };
+  const art = ([c, q]) => `--art:${c};--much:${q.toFixed(3)}`;
+
   /* ---- Set the whole page to one moment ---- */
   const sheet = document.head.appendChild(document.createElement("style")), FIRST = Object.keys(PARTS);
   const real = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600 + d.getMilliseconds() / 36e5; };
@@ -115,8 +129,8 @@
     now.parts[".cta"] = { from: now.top, to: now.top, bg: now.top, hold: 0, fg: "#ffffff", dim: "#ffffff", line: "rgb(255 255 255/.26)", panel: "rgb(255 255 255/.07)", acc: blend("#d6e5f2", "#9dc2e4", toDark), light: false };
     const p = now.parts, k = 1 - step(0.6, 1, toDark), old = k !== keep && keep >= 0 && scrollY > 200 ? [...document.querySelectorAll("main>section,.footer")].find((s) => s.getBoundingClientRect().bottom > innerHeight * 0.4) : null, was = old?.getBoundingClientRect().top;
     const belt = p["#partners"].light && lum(p["#partners"].from) > 0.82 ? "transparent" : blend(p["#partners"].from, "#ffffff", 1 - step(0.45, 0.82, lum(p["#partners"].from)));
-    let css = `html:root{--top:${now.top};--low:${now.low};--floor:${blend("#1b2a5a", "#172554", toDark)};--pop:${blend("#d6e5f2", "#9dc2e4", toDark)};--k:${k.toFixed(3)};--belt:${belt};--third:${blend("#9dc2e4", "#f6f9fc", toDark)}}.site :is(.hero,.monument){--next:${p["#manifesto"].from}}.site .intro{--next:${p[".page>.section.paper"].from}}.site .on-dusk{--next:${p[".page>.section.ink"].from}}`;
-    Object.keys(p).forEach((id) => { const s = p[id], n = FIRST.indexOf(id), next = (n >= 0 && FIRST[n + 1]) || ".footer"; css += `.site ${id}{--from:${s.from};--to:${s.to};--hold:${(s.hold * 100).toFixed(1)}%;--bg:${s.bg};--fg:${s.fg};--dim:${s.dim};--line:${s.line};--panel:${s.panel};--acc:${s.acc};--next:${p[next].from}${id === ".cta" && s.light ? ";--btn:var(--berry);--btn-fg:#fff" : ""}}`; });
+    let css = `html:root{--top:${now.top};--low:${now.low};--floor:${blend("#1b2a5a", "#172554", toDark)};--pop:${blend("#d6e5f2", "#9dc2e4", toDark)};--k:${k.toFixed(3)};--belt:${belt};--third:${blend("#9dc2e4", "#f6f9fc", toDark)}}.site :is(.hero,.monument){--next:${p["#manifesto"].from}}.site{--glow:${line(h, false)[0]}}.site .hero{${art(vine(h, [now.top], "#ffffff", true))}}.site .intro{--next:${p[".page>.section.paper"].from}}.site .on-dusk{--next:${p[".page>.section.ink"].from}}`;
+    Object.keys(p).forEach((id) => { const s = p[id], n = FIRST.indexOf(id), next = (n >= 0 && FIRST[n + 1]) || ".footer"; css += `.site ${id}{--from:${s.from};--to:${s.to};--hold:${(s.hold * 100).toFixed(1)}%;--bg:${s.bg};--fg:${s.fg};--dim:${s.dim};--line:${s.line};--panel:${s.panel};--acc:${s.acc};--next:${p[next].from};${art(id === "#past-speakers" ? vine(h, ["#050505"], "#96969c", true) : vine(h, [s.from, s.to], s.dim, id === ".cta"))}${id === ".cta" && s.light ? ";--btn:var(--berry);--btn-fg:#fff" : ""}}`; });
     sheet.textContent = css; keep = k;
     document.querySelectorAll("meta[name=theme-color]").forEach((m) => { m.content = now.top; }); // Next.js can replace it, so look again each time
     if (old) { const d = old.getBoundingClientRect().top - was; if (abs(d) > 0.5) scrollBy({ top: d, behavior: "instant" }); }

@@ -902,3 +902,60 @@ html:has(.admin){background:#f6f9fc}
 .admin .brand-taksh{filter:brightness(0)}
 .admin .scene{z-index:-1;width:max(100vw,1080px);height:auto;aspect-ratio:12/5;background:url(/assets/img/takshashila-dawn.svg) 50% 100%/100% 100% no-repeat}
 .admin .scene::before{content:none}
+
+/* ---- The lotus vine behind the home page (components/Vine.tsx). Everything is measured in the page's width, so the pieces
+   meet at every join on every screen. --h is the height of one crossing from side to side ---- */
+.vine{--h:37.5vw;--tall:clamp(150px,13.2vw,400px);--up:7.8vw;--in:calc(var(--h)/2);--out:calc(var(--h)/2);--cross:url(/assets/img/vine-cross.webp);--tile:56.25vw;position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
+.vine i{position:absolute;display:block}
+.vine-in,.vine-out,.vine-side,.vine-hang{background:var(--art);opacity:var(--much,0)}
+.vine[data-from=flow]{--in:calc(var(--h)/2 - var(--up))}
+.vine[data-to=flow]{--out:calc(var(--h)/2 + var(--up))}
+.vine[data-to=end]{--out:calc(var(--h)/2 + 11.8vw)}
+.vine-in{inset:0 0 auto;height:min(var(--in),100% - var(--out));-webkit-mask:var(--cross) 0 calc(var(--in) - var(--h))/100% var(--h) no-repeat;mask:var(--cross) 0 calc(var(--in) - var(--h))/100% var(--h) no-repeat}
+.vine-out{inset:auto 0 0;height:var(--out);-webkit-mask:var(--cross) 0 0/100% var(--h) no-repeat;mask:var(--cross) 0 0/100% var(--h) no-repeat}
+.vine[data-to=end] .vine-out{-webkit-mask-image:var(--cross),linear-gradient(#000 82%,transparent);mask-image:var(--cross),linear-gradient(#000 82%,transparent);-webkit-mask-size:100% var(--h),100% 100%;mask-size:100% var(--h),100% 100%;-webkit-mask-composite:source-in;mask-composite:intersect}
+.vine[data-side=left] .vine-in,.vine[data-side=right] .vine-out{transform:scaleX(-1)}
+.vine-side{top:var(--in);bottom:var(--out);left:-3.125vw;width:12.5vw;-webkit-mask:url(/assets/img/vine-side.webp) 0 0/100% var(--tile) no-repeat round;mask:url(/assets/img/vine-side.webp) 0 0/100% var(--tile) no-repeat round}
+.vine[data-side=right] .vine-side{left:auto;right:-3.125vw}
+.vine[data-short] .vine-side{-webkit-mask:url(/assets/img/vine-stem.webp) 0 0/100% calc(var(--tile)*.3556) repeat-y;mask:url(/assets/img/vine-stem.webp) 0 0/100% calc(var(--tile)*.3556) repeat-y}
+/* One section's colour melts into the next, with a little of the vine's colour in between */
+.vine-fade{--a:color-mix(in oklab,var(--next) 55%,var(--glow));--b:color-mix(in oklab,var(--next) 66%,var(--glow));--c:color-mix(in oklab,var(--next) 86%,var(--glow));inset:auto 0 0;height:var(--tall);background:linear-gradient(in oklab,transparent,color-mix(in oklab,var(--a) 14%,transparent) 22%,color-mix(in oklab,var(--b) 52%,transparent) 52%,color-mix(in oklab,var(--c) 88%,transparent) 80%,var(--next))}
+#partners .vine{--next:#050505}
+/* The space it needs. The vine takes the place of the dots between the sections */
+main>section:has(>.vine){position:relative;isolation:isolate}
+.site :is(.hero,.pass-wrap,.campus,#speakers):has(>.vine)::after{content:none}
+.site #partners:has(>.vine){padding-bottom:max(var(--s7),clamp(150px,13.2vw,400px))}
+.site :is(.pass-wrap,.campus):has(>.vine){padding-bottom:max(var(--s6) + var(--d),clamp(150px,13.2vw,400px))}
+.site :is(#manifesto,#events,#agenda):has(>.vine){padding-bottom:max(var(--s7),19.5vw)}
+.site #faq:has(>.vine){padding-bottom:max(var(--s7),23.5vw)}
+#past-speakers:has(.vine)>div{border:0;padding-bottom:calc(clamp(150px,13.2vw,400px) + 44px)}
+.vine-hero :is(.vine-fade,.vine-out){display:none}
+.vine-hang{top:0;left:-58px;width:160px;height:min(68svh,44vw);-webkit-mask:url(/assets/img/vine-side.webp) 0 0/160px 720px repeat-y,linear-gradient(#000 40%,transparent);mask:url(/assets/img/vine-side.webp) 0 0/160px 720px repeat-y,linear-gradient(#000 40%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.vine-hang+.vine-hang{left:auto;right:-58px;transform:scaleX(-1)}
+.vine-hero{--soft:.72}.vine-hero i,.cta>.vine>:not(.vine-fade){opacity:calc(var(--much,0)*var(--soft,.8))}
+@media (min-width:701px) and (min-height:501px),(min-width:701px) and (pointer:fine){
+  /* Under the 3D section: its last colour first, then the crossing */
+  .site #manifesto:has(>.vine){padding-top:calc(var(--s7) + 14vw)}
+  .site .monument:has(+section>.vine)::after{-webkit-mask:none;mask:none;background:linear-gradient(in oklab,transparent,var(--top))}
+  .vine[data-from=ground]{--in:calc(var(--h)*.81)}
+  .vine[data-from=ground] .vine-in{-webkit-mask-image:var(--cross),linear-gradient(transparent,#000 60px);mask-image:var(--cross),linear-gradient(transparent,#000 60px);-webkit-mask-size:100% var(--h),100% 100%;mask-size:100% var(--h),100% 100%;-webkit-mask-position:0 calc(var(--in) - var(--h)),0 0;mask-position:0 calc(var(--in) - var(--h)),0 0;-webkit-mask-composite:source-in;mask-composite:intersect}
+  .vine-dusk{--a:color-mix(in oklab,var(--from) 55%,var(--glow));--b:color-mix(in oklab,var(--from) 66%,var(--glow));--c:color-mix(in oklab,var(--from) 86%,var(--glow));inset:0 0 auto;height:var(--tall);background:linear-gradient(in oklab,transparent,color-mix(in oklab,var(--a) 14%,transparent) 22%,color-mix(in oklab,var(--b) 52%,transparent) 52%,color-mix(in oklab,var(--c) 88%,transparent) 80%,var(--from)),var(--top)}
+}
+/* Without the 3D section the first screen melts straight into the next one */
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){
+  .vine-dusk{display:none}
+  .vine-hero :is(.vine-fade,.vine-out){display:block}.vine-hero .vine-fade{opacity:1}
+  .vine-hero .vine-hang:first-child{display:none}
+}
+@media (max-width:700px){
+  .vine{--h:105vw;--tall:clamp(110px,30vw,190px);--up:12.8vw;--cross:url(/assets/img/vine-cross-phone.webp);--tile:162vw}
+  .vine[data-to=end]{--out:calc(var(--h)/2 + 23vw)}
+  .vine-side{left:-11.5vw;width:36vw}.vine[data-side=right] .vine-side{right:-11.5vw}
+  .site #partners:has(>.vine){padding-bottom:max(var(--s7),clamp(110px,30vw,190px))}
+  .site .hero:has(>.vine){padding-bottom:clamp(110px,30vw,190px)}
+  .site :is(.pass-wrap,.campus):has(>.vine){padding-bottom:max(var(--s6) + var(--d),clamp(110px,30vw,190px))}
+  .site :is(#manifesto,#events,#agenda):has(>.vine){padding-bottom:max(var(--s7),36.5vw)}
+  .site #faq:has(>.vine){padding-bottom:max(var(--s7),46.7vw)}
+  #past-speakers:has(.vine)>div{padding-bottom:calc(clamp(110px,30vw,190px) + 44px)}
+  .vine-hang{height:min(56svh,110vw)}
+}

@@ -11,6 +11,7 @@ import { Monument } from "@/components/Monument";
 import { PastSpeakers } from "@/components/PastSpeakers";
 import { SiteShell } from "@/components/SiteShell";
 import { Sky } from "@/components/Sky";
+import { HeroVine, Vine } from "@/components/Vine";
 import { getEvents } from "@/lib/events";
 import { FAQ } from "@/lib/taksh-data";
 
@@ -51,6 +52,7 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+        <HeroVine />
       </section>
 
       <Monument />
@@ -71,6 +73,7 @@ export default async function HomePage() {
             <li><h3>Leadership</h3><p>Who will lead?</p></li>
           </ul>
         </div>
+        <Vine side="left" from="ground" to="flow" />
       </section>
 
       <section className="section paper partners" id="partners">
@@ -81,10 +84,11 @@ export default async function HomePage() {
           </div>
           <LogoBelt />
         </div>
+        <Vine side="right" from="flow" short />
       </section>
 
       <section className="ink past" id="past-speakers" aria-labelledby="past-speakers-title">
-        <PastSpeakers />
+        <PastSpeakers><Vine side="left" /></PastSpeakers>
       </section>
 
       <section className="pass-wrap paper" aria-labelledby="pass-title">
@@ -101,6 +105,7 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
+        <Vine side="right" />
       </section>
 
       <section className="section ink" id="events">
@@ -113,6 +118,7 @@ export default async function HomePage() {
             <EventFeature key={event.id} event={event} />
           ))}
         </div>
+        <Vine side="left" to="flow" />
       </section>
 
       <section className="section ink agenda" id="agenda">
@@ -169,6 +175,7 @@ export default async function HomePage() {
             </article>
           </div>
         </div>
+        <Vine side="right" from="flow" to="flow" />
       </section>
 
       <section className="section ink campus" aria-labelledby="gallery-title">
@@ -183,6 +190,7 @@ export default async function HomePage() {
             <figure><picture><Image src="/assets/img/rc-cars-1000.webp" sizes="(max-width: 700px) 50vw, 350px" width={1000} height={562} alt="Students racing a remote-control car over a ramp" /></picture></figure>
           </div>
         </div>
+        <Vine side="left" from="flow" />
       </section>
 
       <section className="section paper" id="speakers">
@@ -201,6 +209,7 @@ export default async function HomePage() {
             ))}
           </ul>
         </div>
+        <Vine side="right" />
       </section>
 
       <section className="cta sun" id="register">
@@ -213,6 +222,7 @@ export default async function HomePage() {
         </div>
         {/* public/sky.js puts the sky of this hour in here too */}
         <div className="scene" aria-hidden="true" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
+        <Vine side="left" />
       </section>
 
       <section className="section paper" id="faq">
@@ -228,6 +238,7 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
+        <Vine side="right" to="end" short />
       </section>
 
       <dialog className="player" aria-label="The TAKSH film">

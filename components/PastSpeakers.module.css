@@ -127,6 +127,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* On phones the lotus vine runs behind this small line, so it gets a clear patch */
+@media (max-width: 700px) {
+  .count {
+    background: var(--bg-obsidian);
+    box-shadow: 0 0 14px 10px var(--bg-obsidian);
+  }
+}
+
 .countDot {
   width: 5px;
   height: 5px;

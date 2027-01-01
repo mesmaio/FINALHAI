@@ -33,6 +33,7 @@ Other commands: `npm run build`, `npm start`, `npm run lint`, `npm test`.
 
 - `public/time.js` reads the clock and works out the sunlight in Pune at this minute. It sets the colours of each section. It loads before the page shows, so the colours do not jump.
 - `public/sky.js` draws the sky, the sun or moon, and Takshashila on the first screen. Clouds, mist, birds and lamps move live. The pictures are in `public/assets/taxila`. Without WebGL, or when a visitor has asked for less motion, the picture stands still.
+- The lotus vine behind the home page is `components/Vine.tsx`. Its colours are the `VINE` list in `public/time.js`, and its sizes are at the end of `app/globals.css`.
 - To see another hour, add `?time=18:00` to an address.
 - The admin panel does not use the time. It always has its light look.
 

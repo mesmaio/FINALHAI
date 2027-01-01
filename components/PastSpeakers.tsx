@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import { PAST_SPEAKERS, type Speaker } from "@/lib/speakers-data";
 import { getPortraitVars, speakerLabel } from "./speaker-portrait";
@@ -18,7 +18,7 @@ function buildRows(speakers: Speaker[]): Speaker[][] {
   return rows.filter((row) => row.length > 0);
 }
 
-export function PastSpeakers() {
+export function PastSpeakers({ children }: { children?: ReactNode }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -354,6 +354,7 @@ export function PastSpeakers() {
           </>
         ) : null}
       </dialog>
+      {children}
     </div>
   );
 }
