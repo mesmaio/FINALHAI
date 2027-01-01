@@ -738,9 +738,39 @@
   margin: auto;
   padding: 0;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--dialog-plate);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: var(--fg);
   box-shadow: 0 28px 80px rgb(5 10 30 / 0.55);
+}
+
+.dialogGold {
+  --bg: #d9b05b;
+  --fg: #191106;
+  --dim: #4a310e;
+  --line: rgb(56 36 9 / 0.28);
+  --panel: rgb(56 36 9 / 0.1);
+  --acc: #8b2632;
+  --stub-ink: #191106;
+  --stub-muted: #4a310e;
+  --dialog-plate: url("/assets/img/manuscript-gold.webp");
+  border-color: #c79d4b;
+}
+
+.dialogSilver {
+  --bg: #d2dce8;
+  --fg: #141e38;
+  --dim: #364463;
+  --line: rgb(20 30 56 / 0.24);
+  --panel: rgb(20 30 56 / 0.08);
+  --acc: #263b7a;
+  --stub-ink: #141e38;
+  --stub-muted: #364463;
+  --dialog-plate: url("/assets/img/manuscript-silver.webp");
+  border-color: #9aa7ba;
 }
 
 .dialog::backdrop {
@@ -875,31 +905,52 @@
 
   .dialogBody {
     grid-template-columns: 1fr;
+    justify-items: center;
+    padding-top: 18px;
   }
 
   .dialogPortrait {
-    max-height: 44svh;
+    width: 100%;
+    max-width: min(320px, calc(44svh * 0.8));
+    aspect-ratio: 4 / 5;
+    max-height: none;
   }
 
   .dialogContent {
+    width: 100%;
     padding: 18px 18px 20px;
   }
 }
 
 @media (max-width: 640px) {
   .chapterNavWrap {
-    top: 64px;
+    top: 72px;
   }
 
   .chapterNav {
-    justify-content: flex-start;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    overflow-x: visible;
     padding-block: 8px;
   }
 
   .chapterPill {
-    padding: 6px 11px;
-    font-size: 0.8125rem;
+    justify-content: center;
+    padding: 6px 8px;
+    gap: 5px;
+    font-size: 0.75rem;
+    border-color: rgb(179 199 222 / 0.6);
+    background: rgb(255 255 255 / 0.5);
+  }
+
+  .chapterPillActive {
+    border-color: #963541;
+    background: #e2ecf7;
+  }
+
+  .chapterPillNum {
+    font-size: 0.75rem;
   }
 
   .grid,
@@ -908,6 +959,14 @@
     grid-template-columns: minmax(0, 320px);
     justify-content: center;
     gap: var(--s4);
+  }
+}
+
+@media (max-width: 360px) {
+  .chapterPill {
+    padding: 6px 4px;
+    gap: 4px;
+    font-size: 0.6875rem;
   }
 }
 
