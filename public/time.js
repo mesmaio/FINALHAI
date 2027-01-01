@@ -59,7 +59,7 @@
     "#speakers": [PAPER, PAPER, dawn("#668dca", "#779ed2")],
     ".cta": [SUN, SUN, dawn("#779ed2", "#8cb2dc")],
     "#faq": [PAPER, PAPER, dawn("#8cb2dc", "#98bde2")],
-    ".footer": [PAPER, PAPER, dawn("#98bde2", "#9dc2e4")],
+    ".footer": [PAPER, PAPER, dawn("#98bde2", "#f2f7fc")], // pale, so the three logos read clearly without being recoloured
   };
   /* Inner pages: their light and dark sections. At night they stay dark blue, and the last one runs a little lighter
      and breaks up into the light footer */

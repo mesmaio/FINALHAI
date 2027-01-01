@@ -123,8 +123,7 @@ export function Header() {
             {open ? "Close" : "Menu"}
           </button>
           <div className="header-end">
-            <Image className="on-ink" src="/assets/logos/shark-sphere-dark.webp" alt="Shark Sphere" width={202} height={283} loading="eager" />
-            <Image className="on-paper" src="/assets/logos/shark-sphere.webp" alt="Shark Sphere" width={171} height={240} loading="eager" />
+            <Image src="/assets/logos/shark-sphere.webp" alt="Shark Sphere" width={171} height={240} loading="eager" />
             <Link className="btn btn-s" href="/register">Register</Link>
           </div>
         </div>

@@ -5,9 +5,9 @@ export function Footer() {
     <footer className="footer paper">
       <div className="wrap">
         <ul className="hosts">
-          <li><Image src="/assets/logos/nst.webp" alt="Newton School of Technology" width={193} height={52} /></li>
-          <li><Image src="/assets/logos/adypu.webp" alt="Ajeenkya DY Patil University" width={221} height={64} /></li>
-          <li><Image src="/assets/logos/shark-sphere.webp" alt="Shark Sphere" width={51} height={72} /></li>
+          <li><Image src="/assets/logos/nst.webp" alt="Newton School of Technology" width={480} height={129} /></li>
+          <li><Image src="/assets/logos/adypu.webp" alt="Ajeenkya DY Patil University" width={540} height={156} /></li>
+          <li><Image src="/assets/logos/shark-sphere.webp" alt="Shark Sphere" width={256} height={360} /></li>
         </ul>
         <div className="foot">
           <p>Organised by Shark Sphere, Newton School of Technology, Pune.</p>

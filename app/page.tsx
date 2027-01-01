@@ -27,6 +27,7 @@ export default async function HomePage() {
       <section className="hero day" id="top">
         <div className="wrap hero-stack">
           <Image className="mark" preload src="/assets/logos/taksh.svg" alt="TAKSH ’27" width={640} height={112} />
+          <Image className="crest" src="/assets/logos/shark-sphere.webp" alt="Shark Sphere" width={171} height={240} loading="eager" />
           <p className="lead">Newton School of Technology’s flagship E-Summit, <span className="nb">by Shark Sphere</span></p>
           <div className="dither">
             <div className="words"><h1>Apogee of <em>Ambition</em></h1></div>
