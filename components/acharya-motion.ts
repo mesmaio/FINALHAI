@@ -2,13 +2,13 @@ import type { Group } from "three";
 
 export type Mood = "enter" | "wave" | "idle" | "think" | "talk" | "point";
 type Arm = { shoulder: Group; elbow: Group; hand: Group };
-type Leg = { hip: Group; knee: Group };
+type Leg = { hip: Group; knee: Group; ankle: Group };
 export type Rig = { root: Group; hips: Group; chest: Group; head: Group; eyes: Group; pupils: Group; mouth: Group; right: Arm; left: Arm; legR: Leg; legL: Leg; book: Group };
 
 const phone = typeof matchMedia === "function" && matchMedia("(max-width: 700px)");
 const { sin, cos, PI } = Math;
 
-function ease(a: number, b: number, t: number) {
+export function ease(a: number, b: number, t: number) {
   const u = Math.min(1, Math.max(0, (t - a) / (b - a)));
   return u * u * (3 - 2 * u);
 }

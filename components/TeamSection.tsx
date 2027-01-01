@@ -390,6 +390,8 @@ export function TeamSection() {
 
   const activeMember =
     selectedIndex !== null ? ALL_MEMBERS[selectedIndex] : null;
+  const isGoldDialog =
+    activeMember?.squad === "Founding Organising Committee";
 
   /* ---------- GSAP + ScrollTrigger Choreography ---------- */
   useLayoutEffect(() => {
@@ -517,36 +519,6 @@ export function TeamSection() {
     return () => ctx.revert();
   }, []);
 
-  /* Spotlight <dialog> syncs to time.js night/day theme */
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const clock = window.taksh;
-    if (!dialog || !clock) return;
-
-    const syncTheme = () => {
-      const s = clock.parts[".page>.section.ink"] as
-        | {
-            bg?: string;
-            fg?: string;
-            dim?: string;
-            line?: string;
-            panel?: string;
-            acc?: string;
-          }
-        | undefined;
-      if (!s) return;
-      if (s.bg) dialog.style.setProperty("--bg", s.bg);
-      if (s.fg) dialog.style.setProperty("--fg", s.fg);
-      if (s.dim) dialog.style.setProperty("--dim", s.dim);
-      if (s.line) dialog.style.setProperty("--line", s.line);
-      if (s.panel) dialog.style.setProperty("--panel", s.panel);
-      if (s.acc) dialog.style.setProperty("--acc", s.acc);
-    };
-
-    syncTheme();
-    return clock.watch(syncTheme);
-  }, []);
-
   /* Shared-Element FLIP transition into Profile Modal */
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -630,9 +602,12 @@ export function TeamSection() {
     const target = rootRef.current?.querySelector<HTMLElement>(`#${id}`);
     if (!target) return;
     e.preventDefault();
+    const navHeight =
+      rootRef.current?.firstElementChild?.getBoundingClientRect().height ?? 56;
+    const offset = 72 + navHeight + 8;
     const y = Math.max(
       0,
-      target.getBoundingClientRect().top + window.scrollY - 122
+      target.getBoundingClientRect().top + window.scrollY - offset
     );
     window.scrollTo({
       top: y,
@@ -849,7 +824,7 @@ export function TeamSection() {
          ================================================================ */}
       <dialog
         ref={dialogRef}
-        className={styles.dialog}
+        className={`${styles.dialog} ${isGoldDialog ? styles.dialogGold : styles.dialogSilver}`}
         aria-label={activeMember ? activeMember.name : "Team member details"}
         onClose={() => setSelectedIndex(null)}
         onClick={(e) => {

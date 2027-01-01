@@ -8,7 +8,7 @@ type Paint = (x: number, y: number, w: number, h: number) => string | null;
 const SKIN = "#b9794f", SHADE = "#a4683f", CREAM = "#efe6d2", FOLD = "#d9ccb2", INDIGO = "#263b7a", DEEP = "#1b2a5a", ICE = "#9dc2e4", BERRY = "#963541", HAIR = "#241a17", GOLD = "#d9a441";
 
 /** The Acharya: a teacher of old Takshashila, built from blocks like the people on the Karobaar poster. One unit is one block pixel. */
-export function startAcharya(canvas: HTMLCanvasElement, signal: AbortSignal, still: boolean) {
+export function buildAcharya(canvas: HTMLCanvasElement, signal: AbortSignal) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   const loads: { dispose(): void }[] = [renderer];
   signal.addEventListener("abort", () => loads.forEach((item) => item.dispose()));
@@ -52,7 +52,7 @@ export function startAcharya(canvas: HTMLCanvasElement, signal: AbortSignal, sti
   };
   const joint = (x: number, y: number, z: number, parent: Group) => { const g = new Group(); g.position.set(x, y, z); parent.add(g); return g; };
 
-  const scene = new Scene(), camera = new PerspectiveCamera(24, 1, 1, 400), root = new Group();
+  const scene = new Scene(), root = new Group();
   scene.add(root);
   const plain = (colour: string): Paint => () => colour;
   const hips = joint(0, 12, 0, root), chest = joint(0, 0, 0, hips), head = joint(0, 12, 0, chest);
@@ -117,9 +117,10 @@ export function startAcharya(canvas: HTMLCanvasElement, signal: AbortSignal, sti
     const hip = joint(s * 2.05, 0, 0, hips), knee = joint(0, -6, 0, hip);
     block(4.1, 6.4, 4.3, (x) => (x % 4 === 1 ? FOLD : CREAM), [0, -2.9, 0], hip);
     block(4, 4.6, 4.2, dhoti, [0, -2.1, 0], knee);
-    block(3.2, 1.4, 3.4, plain(SKIN), [0, -4.9, 0], knee);
-    block(3.6, .7, 5, plain("#6d4128"), [0, -5.7, .5], knee);
-    return { hip, knee };
+    const ankle = joint(0, -4.2, 0, knee);
+    block(3.2, 1.4, 3.4, plain(SKIN), [0, -.7, 0], ankle);
+    block(3.6, .7, 5, plain("#6d4128"), [0, -1.5, .5], ankle);
+    return { hip, knee, ankle };
   };
   const legR = leg(-1), legL = leg(1);
   block(3, 8.4, .7, dhoti, [0, -3.6, 2.45], hips);
@@ -137,6 +138,15 @@ export function startAcharya(canvas: HTMLCanvasElement, signal: AbortSignal, sti
   scene.add(sun, rim, new AmbientLight("#b9cdf2", 1.5));
 
   const rig: Rig = { root, hips, chest, head, eyes, pupils, mouth, right, left, legR, legL, book };
+  loads.push(sun.shadow);
+  return { rig, renderer, scene, sun };
+}
+
+export function startAcharya(canvas: HTMLCanvasElement, signal: AbortSignal, still: boolean) {
+  const { rig, renderer, scene } = buildAcharya(canvas, signal);
+  const camera = new PerspectiveCamera(24, 1, 1, 400);
+  // The browser only keeps a few 3D views. In development the same canvas is used again, so it must be gone first
+  signal.addEventListener("abort", () => { if (!canvas.isConnected) renderer.forceContextLoss(); });
   const look = { x: 0, y: 0 };
   let mood: Mood = still ? "idle" : "enter", open = 0, begun = 0, last = 0, raf = 0, moodAt = 0;
   const size = () => {

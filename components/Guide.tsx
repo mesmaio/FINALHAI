@@ -158,26 +158,72 @@ function Panel({ onClose }: { onClose: () => void }) {
 
 /** The Acharya waits in the corner of every public page. The conversation goes with the visitor from page to page. */
 export function Guide() {
-  const [open, setOpen] = useState(false), [small, setSmall] = useState(false), button = useRef<HTMLButtonElement>(null), was = useRef(false);
+  const path = usePathname(), [open, setOpen] = useState<boolean | null>(null), [small, setSmall] = useState(false), [quiet, setQuiet] = useState(false), button = useRef<HTMLButtonElement>(null), was = useRef(false);
   const [close] = useState(() => () => setOpen(false));
   useEffect(() => {
     if (was.current && !open) button.current?.focus({ preventScroll: true });
-    was.current = open;
+    was.current = !!open;
   }, [open]);
   useEffect(() => {
     const fold = () => setSmall(scrollY > innerHeight * .4);
     addEventListener("scroll", fold, { passive: true });
     return () => removeEventListener("scroll", fold);
   }, []);
-  if (usePathname().startsWith("/admin")) return null;
+  // He first says that he can be asked, then only he stays. Only the seconds in which his words can be seen count
+  useEffect(() => {
+    if (quiet) return;
+    let seconds = 0;
+    const timer = setInterval(() => {
+      if (!document.hidden && !button.current?.hasAttribute("data-arriving") && ++seconds === 4) setQuiet(true);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [quiet]);
+  const admin = path.startsWith("/admin");
+  useEffect(() => {
+    const el = button.current;
+    if (!el || open || admin) return;
+    const moves = matchMedia(motion);
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const ends = new AbortController(), { signal } = ends;
+    const fallback = () => { delete el.dataset.live; delete el.dataset.arriving; };
+
+    const load = () => {
+      if (signal.aborted) return;
+      import("./acharya-button").then(({ stand }) => {
+        if (signal.aborted) return;
+        signal.addEventListener("abort", fallback);
+        stand(el, ends, el.hasAttribute("data-arriving"));
+      }).catch(() => { fallback(); ends.abort(); });
+    };
+    const idle = () => {
+      if ("requestIdleCallback" in window) {
+        const id = requestIdleCallback(load, { timeout: 1800 });
+        signal.addEventListener("abort", () => cancelIdleCallback(id));
+      } else {
+        const id = setTimeout(load, 100);
+        signal.addEventListener("abort", () => clearTimeout(id));
+      }
+    };
+    if (!moves.matches || connection?.saveData) fallback();
+    else {
+      // On a slow connection the picture takes his place, and he does not walk in later
+      const late = setTimeout(() => { if (!("live" in el.dataset)) delete el.dataset.arriving; }, 4000);
+      signal.addEventListener("abort", () => clearTimeout(late));
+      moves.addEventListener("change", () => { fallback(); ends.abort(); }, { signal });
+      if (document.readyState === "complete") idle();
+      else addEventListener("load", idle, { once: true, signal });
+    }
+    return () => ends.abort();
+  }, [open, admin]);
+  if (admin) return null;
   return (
     <aside className="guide" aria-label="Guide">
       {open
         ? <Panel onClose={close} />
         : (
-          <button ref={button} className={`guide-open${small ? " small" : ""}`} type="button" onClick={() => { unlock(); setOpen(true); }} onPointerEnter={() => { import("./acharya-scene").catch(() => {}); }}>
-            <Image src="/assets/3d/acharya-face.webp" width={144} height={144} alt="" unoptimized />
-            <span>Ask the Acharya</span>
+          <button ref={button} data-arriving={open === null ? "" : undefined} className={`guide-open${small || path !== "/" ? " small" : ""}${quiet ? " quiet" : ""}`} type="button" onClick={() => { unlock(); setQuiet(true); setOpen(true); }}>
+            <Image src="/assets/3d/acharya.webp" width={480} height={815} alt="" unoptimized />
+            <span className="sr">The Acharya: </span><span className="guide-ask">Ask me anything</span>
           </button>
         )}
     </aside>
