@@ -905,70 +905,9 @@
   .grid,
   .gridTwo,
   .gridThree {
-    gap: var(--s3) 12px;
-  }
-
-  .passCard {
-    --notch: 8px;
-  }
-
-  .passTop {
-    padding: 8px 8px 10px;
-    border-radius: 8px 8px 0 0;
-  }
-
-  .passDivider {
-    margin-inline: 10px;
-  }
-
-  .passStub {
-    flex: 1;
-    height: auto;
-    min-height: 118px;
-    padding: 16px 11px 12px;
-    gap: 3px;
-  }
-
-  .role {
-    font-size: 0.5625rem;
-    letter-spacing: 0.08em;
-    white-space: nowrap;
-  }
-
-  .carvedWrap {
-    padding-bottom: 6px;
-  }
-
-  .name {
-    font-size: clamp(0.92rem, 3.9vw, 1.0625rem);
-    line-height: 1.12;
-  }
-
-  .portfolio {
-    margin-top: 2px;
-    font-size: 0.6875rem;
-    line-height: 1.32;
-  }
-}
-
-@media (max-width: 390px) {
-  .grid,
-  .gridTwo,
-  .gridThree {
-    gap: 12px 10px;
-  }
-
-  .passStub {
-    min-height: 112px;
-    padding: 14px 10px 10px;
-  }
-
-  .name {
-    font-size: 0.9rem;
-  }
-
-  .portfolio {
-    font-size: 0.65rem;
+    grid-template-columns: minmax(0, 320px);
+    justify-content: center;
+    gap: var(--s4);
   }
 }
 

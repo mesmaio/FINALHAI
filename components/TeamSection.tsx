@@ -321,7 +321,7 @@ function PortraitCard({
                 src={member.image}
                 alt={member.alt}
                 fill
-                sizes="(max-width: 640px) 50vw, (max-width: 1000px) 50vw, 25vw"
+                sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 25vw"
                 className={`${styles.img} ${member.cropClass ? styles[member.cropClass] : ""}`}
                 style={
                   member.objectPosition
