@@ -824,7 +824,7 @@ mark{padding:.06em .18em .1em}
 @media (hover:hover) and (pointer:fine){.guide-open.small:hover span{max-width:200px;padding:0 20px 0 14px;opacity:1}}
 .guide-panel{--frame:var(--twilight);--card:#e7eff6;--said:#fff;--asked:var(--twilight);--text:var(--navy);--soft:#475785;--edge:#b3c7de;--link:var(--berry);position:relative;width:min(420px,100vw - 2*var(--s3))}
 /* Corners in steps, like the blocks he is built from */
-.guide-chat,.guide-log>p,.guide-offer,.guide-chat form{--c:4px;clip-path:polygon(0 calc(2*var(--c)),var(--c) calc(2*var(--c)),var(--c) var(--c),calc(2*var(--c)) var(--c),calc(2*var(--c)) 0,calc(100% - 2*var(--c)) 0,calc(100% - 2*var(--c)) var(--c),calc(100% - var(--c)) var(--c),calc(100% - var(--c)) calc(2*var(--c)),100% calc(2*var(--c)),100% calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) 100%,calc(2*var(--c)) 100%,calc(2*var(--c)) calc(100% - var(--c)),var(--c) calc(100% - var(--c)),var(--c) calc(100% - 2*var(--c)),0 calc(100% - 2*var(--c)))}
+.guide-chat,.guide-log>p,.guide-chat form{--c:4px;clip-path:polygon(0 calc(2*var(--c)),var(--c) calc(2*var(--c)),var(--c) var(--c),calc(2*var(--c)) var(--c),calc(2*var(--c)) 0,calc(100% - 2*var(--c)) 0,calc(100% - 2*var(--c)) var(--c),calc(100% - var(--c)) var(--c),calc(100% - var(--c)) calc(2*var(--c)),100% calc(2*var(--c)),100% calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) 100%,calc(2*var(--c)) 100%,calc(2*var(--c)) calc(100% - var(--c)),var(--c) calc(100% - var(--c)),var(--c) calc(100% - 2*var(--c)),0 calc(100% - 2*var(--c)))}
 .guide-chat{--c:6px;position:relative;display:flex;flex-direction:column;min-height:min(500px,100svh - 112px);max-height:min(640px,100svh - 112px);border:6px solid var(--frame);background:var(--card) padding-box;color:var(--text);--fg:var(--text);--bg:var(--card)}
 .guide-chat header{display:flex;align-items:center;justify-content:space-between;padding:6px 0 10px 16px;background:var(--frame);color:#fff;--fg:#fff;--bg:var(--frame)}
 .guide-chat h2{font:700 1.5rem/1.1 var(--title);letter-spacing:0;color:#fff}
@@ -838,8 +838,6 @@ mark{padding:.06em .18em .1em}
 .guide-log>.guide{position:static;align-self:flex-start;background:var(--said);color:var(--text)}
 .guide-log>.you{align-self:flex-end;background:var(--asked);color:#fff}
 .guide-log a{color:var(--link);font-weight:700}
-.guide-offer{padding:14px 16px 16px;background:var(--said)}
-.guide-offer button{min-height:44px;margin-top:12px;padding:8px 18px;border:0;background:var(--berry);color:#fff;font-size:1rem;font-weight:700;line-height:1.2}
 .guide-prompts{padding:0 16px 12px}
 .guide-prompts li{border-top:2px solid var(--edge)}
 .guide-prompts button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:8px 4px;border:0;background:none;color:var(--text);font-size:1.0625rem;font-weight:600;line-height:1.25;text-align:left}
@@ -851,8 +849,8 @@ mark{padding:.06em .18em .1em}
 .guide-chat form:has(input:focus-visible){background:linear-gradient(var(--link) 0 0) 0 100%/100% 4px no-repeat var(--said)}
 .guide-chat input:focus-visible{outline:0;box-shadow:none}
 .guide-chat .btn{padding-inline:22px;border:0}
-.guide-chat :is(.btn,.guide-prompts button,.guide-offer button):focus-visible,.guide-log:focus-visible{outline-offset:-5px;box-shadow:none}
-.guide-chat :is(.btn,.guide-offer button):focus-visible{outline-color:#fff}
+.guide-chat :is(.btn,.guide-prompts button):focus-visible,.guide-log:focus-visible{outline-offset:-5px;box-shadow:none}
+.guide-chat .btn:focus-visible{outline-color:#fff}
 .guide-chat .btn:disabled{background:var(--edge);color:var(--text);cursor:default}
 .guide-note{padding:10px 16px 12px;color:var(--soft);font-size:.875rem;line-height:1.35}
 .guide-figure{position:absolute;right:calc(100% - 20px);bottom:calc(-1*var(--s3));width:min(330px,34vw);height:min(560px,100svh - 100px);pointer-events:none}
@@ -861,7 +859,7 @@ mark{padding:.06em .18em .1em}
 .guide-panel.live .guide-figure canvas{visibility:visible}
 .dots{display:flex;gap:6px}
 .dots i{width:8px;height:8px;background:var(--peri)}
-@media (hover:hover) and (pointer:fine){.guide-prompts button:hover{color:var(--link)}:is(.guide-close,.guide-sound):hover{color:var(--ice)}.guide-offer button:hover{background:var(--berry-deep)}}
+@media (hover:hover) and (pointer:fine){.guide-prompts button:hover{color:var(--link)}:is(.guide-close,.guide-sound):hover{color:var(--ice)}}
 @media (max-width:820px){
   .guide{right:12px;bottom:12px}
   .guide-open{height:60px;font-size:1rem}

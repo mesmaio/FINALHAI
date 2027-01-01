@@ -28,18 +28,15 @@ function Panel({ onClose }: { onClose: () => void }) {
   const [lines, setLines] = useState<Line[]>([{ who: "guide", text: GREETING }]);
   const [shown, setShown] = useState(0); // letters of the last answer already on screen
   const [busy, setBusy] = useState(false);
-  const [offer, setOffer] = useState(false);
   const [draft, setDraft] = useState("");
   const [view, setView] = useState("");
   const [sound, setSound] = useState(() => { try { return localStorage.getItem("taksh-voice") !== "off"; } catch { return true; } });
-  const adult = useRef(false);
   const canvas = useRef<HTMLCanvasElement>(null), field = useRef<HTMLInputElement>(null), log = useRef<HTMLDivElement>(null);
   const figure = useRef<ReturnType<typeof startAcharya>>(undefined);
   const last = lines.at(-1)!, talking = last.who === "guide" && shown < last.text.length;
 
   useEffect(() => {
     const ends = new AbortController();
-    try { adult.current = localStorage.getItem("taksh-adult") === "yes"; } catch { /* storage is off */ }
     import("./acharya-scene").then((scene) => {
       if (ends.signal.aborted) return;
       figure.current = scene.startAcharya(canvas.current!, ends.signal, !matchMedia(motion).matches);
@@ -84,26 +81,22 @@ function Panel({ onClose }: { onClose: () => void }) {
     return () => { ends.abort(); voice?.stop(); cancelAnimationFrame(raf); clearTimeout(rest); figure.current?.speak(0); };
   }, [last, lines.length]);
 
-  useEffect(() => { log.current!.scrollTop = log.current!.scrollHeight; }, [lines, shown, busy, offer]);
+  useEffect(() => { log.current!.scrollTop = log.current!.scrollHeight; }, [lines, shown, busy]);
 
-  async function ask(text: string, again = false) {
+  async function ask(text: string) {
     const question = text.trim();
     if (!question || busy) return;
     unlock();
-    const next: Line[] = again ? lines.slice(0, -1) : [...lines, { who: "you", text: question }];
-    setLines(next); setDraft(""); setOffer(false); setBusy(true); setShown(0);
+    const next: Line[] = [...lines, { who: "you", text: question }];
+    setLines(next); setDraft(""); setBusy(true); setShown(0);
     figure.current?.mood("think");
     let answer = OFFLINE;
     try {
       const reply = await fetch("/api/ask", {
         method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(14_000),
-        body: JSON.stringify({ lines: next.slice(1).slice(-9), adult: adult.current }),
+        body: JSON.stringify({ lines: next.slice(1).slice(-9) }),
       });
-      if (reply.ok) {
-        const data = await reply.json();
-        answer = data.answer;
-        setOffer(!!data.offer);
-      }
+      if (reply.ok) answer = (await reply.json()).answer;
     } catch { /* no network, or too slow */ }
     setBusy(false);
     setLines([...next, { who: "guide", text: answer }]);
@@ -113,11 +106,6 @@ function Panel({ onClose }: { onClose: () => void }) {
     unlock();
     setSound(!sound);
     try { localStorage.setItem("taksh-voice", sound ? "off" : "on"); } catch { /* storage is off */ }
-  };
-  const goLive = () => {
-    adult.current = true;
-    try { localStorage.setItem("taksh-adult", "yes"); } catch { /* storage is off */ }
-    ask(lines.at(-2)!.text, true);
   };
 
   return (
@@ -151,12 +139,6 @@ function Panel({ onClose }: { onClose: () => void }) {
             </p>
           ))}
           {busy && <p className="guide dots" aria-hidden="true"><i /><i /><i /></p>}
-          {offer && !busy && !talking && (
-            <div className="guide-offer">
-              <p>I can also answer with live AI, by Google Gemini. It is only for people aged 18 or older.</p>
-              <button type="button" onClick={goLive}>I am 18 or older</button>
-            </div>
-          )}
         </div>
         <p className="sr" role="status">{busy ? "The Acharya is thinking." : last.who === "guide" ? last.text : ""}</p>
         {lines.length === 1 && (

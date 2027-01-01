@@ -61,24 +61,22 @@ export async function POST(request: Request) {
   if (from && from !== "same-origin") return new Response(null, { status: 403 });
   const body = await request.text();
   if (body.length > 20_000) return new Response(null, { status: 413 });
-  let ask;
-  try { ask = parseAsk(JSON.parse(body)); } catch { /* not JSON */ }
-  if (!ask) return new Response(null, { status: 400 });
+  let lines;
+  try { lines = parseAsk(JSON.parse(body)); } catch { /* not JSON */ }
+  if (!lines) return new Response(null, { status: 400 });
 
-  const question = ask.lines.at(-1)!.text, events = await getEvents().catch(() => []);
+  const question = lines.at(-1)!.text, events = await getEvents().catch(() => []);
   const written = () => {
     const plain = writtenAnswer(question, events);
     // The way he says it. When an event's facts change, the plain answer has no match, so he never says old ones
     return LINES.find((line) => line.plain === plain)?.text ?? plain;
   };
   if (!KEY || PROMPTS.includes(question)) return Response.json({ answer: written() });
-  // Google does not allow Gemini for people under 18, and Karobaar is open to schools
-  if (!ask.adult) return Response.json({ answer: written(), offer: true });
   const visitor = request.headers.get("x-forwarded-for")?.split(",")[0] ?? "";
   if (tooMany(visitor)) return Response.json({ answer: written() });
 
   try {
-    const answer = await liveAnswer(ask.lines, events);
+    const answer = await liveAnswer(lines, events);
     if (answer) return Response.json({ answer, live: true });
   } catch (error) {
     console.error("Gemini failed:", error instanceof Error ? error.message : error);

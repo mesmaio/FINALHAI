@@ -68,9 +68,9 @@ export function writtenAnswer(question: string, events: TakshEvent[]) {
 }
 
 /** Checks what the browser sent. Returns null for anything the chat box could not have sent. */
-export function parseAsk(body: unknown): { lines: Line[]; adult: boolean } | null {
+export function parseAsk(body: unknown): Line[] | null {
   if (!body || typeof body !== "object") return null;
-  const { lines, adult } = body as { lines?: unknown; adult?: unknown };
+  const { lines } = body as { lines?: unknown };
   if (!Array.isArray(lines) || !lines.length || lines.length > 9) return null;
   for (const line of lines) {
     if (!line || typeof line.text !== "string" || !line.text.trim()) return null;
@@ -78,5 +78,5 @@ export function parseAsk(body: unknown): { lines: Line[]; adult: boolean } | nul
     if (line.text.length > (line.who === "you" ? MAX_QUESTION : 1500)) return null;
   }
   if (lines.at(-1).who !== "you") return null;
-  return { lines: lines.map(({ who, text }) => ({ who, text: text.trim() })), adult: adult === true };
+  return lines.map(({ who, text }) => ({ who, text: text.trim() }));
 }
